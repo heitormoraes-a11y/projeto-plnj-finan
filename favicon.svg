@@ -1,0 +1,34 @@
+import { formatarMoeda } from '../utils/formatadores'
+import EtiquetaRecomendacao from './EtiquetaRecomendacao'
+import '../styles/components.css'
+
+/**
+ * Cartão de um produto na listagem de pesquisa.
+ *
+ * Props:
+ * - produto: objeto com nome, preco, imagem, loja, categoria e recomendacao
+ * - aoSelecionar: função chamada ao clicar em "Analisar compra"
+ */
+export default function CartaoProduto({ produto, aoSelecionar }) {
+  return (
+    <article className="cartao-produto">
+      <div className="cartao-produto-imagem">
+        <img src={produto.imagem} alt={produto.nome} />
+        <span className="cartao-produto-categoria">{produto.categoria}</span>
+      </div>
+
+      <div className="cartao-produto-conteudo">
+        <h3>{produto.nome}</h3>
+        <span className="cartao-produto-loja">{produto.loja}</span>
+        <strong className="cartao-produto-preco">{formatarMoeda(produto.preco)}</strong>
+
+        <div className="cartao-produto-rodape">
+          <EtiquetaRecomendacao tipo={produto.recomendacao} />
+          <button className="btn btn-outline btn-pequeno" onClick={() => aoSelecionar(produto)}>
+            Analisar
+          </button>
+        </div>
+      </div>
+    </article>
+  )
+}

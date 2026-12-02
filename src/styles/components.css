@@ -1,0 +1,226 @@
+/* ==========================================================
+   Estilos dos componentes reutilizáveis
+   ========================================================== */
+
+/* ---------- Campos de formulário ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo-label {
+  font-size: 0.84rem;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.campo-input {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+  transition: var(--transicao);
+}
+
+.campo-input::placeholder {
+  color: var(--text-muted);
+}
+
+.campo-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* ---------- Cartão de resumo ---------- */
+.cartao-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.cartao-resumo-titulo {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.cartao-resumo-valor {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.cartao-resumo-descricao {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Cartão de destaque (saldo): borda vermelha discreta, sem gradiente */
+.cartao-resumo.destaque {
+  border-color: var(--primary);
+  background: linear-gradient(180deg, rgba(217, 45, 63, 0.08), transparent 60%);
+}
+
+.cartao-resumo.destaque .cartao-resumo-valor {
+  font-size: 1.75rem;
+}
+
+/* ---------- Etiqueta de recomendação ---------- */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etiqueta-ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.etiqueta.tranquila {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.etiqueta.apertada {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.etiqueta.nao-recomendada {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- Cartão de produto ---------- */
+.cartao-produto {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transicao);
+}
+
+.cartao-produto:hover {
+  border-color: var(--text-muted);
+}
+
+.cartao-produto-imagem {
+  position: relative;
+  background: #fff;
+  padding: 14px;
+}
+
+.cartao-produto-imagem img {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+}
+
+.cartao-produto-categoria {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(11, 11, 12, 0.85);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  font-size: 0.66rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.cartao-produto-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  flex: 1;
+}
+
+.cartao-produto-conteudo h3 {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cartao-produto-loja {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.cartao-produto-preco {
+  font-size: 1.15rem;
+  margin-top: 2px;
+  font-weight: 700;
+}
+
+.cartao-produto-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* ---------- Barra de progresso ---------- */
+.barra {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barra-topo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.barra-trilha {
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-preenchimento {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.6s ease;
+}
+
+.barra-preenchimento.sucesso {
+  background: var(--success);
+}
+
+.barra-preenchimento.alerta {
+  background: var(--warning);
+}
+
+.barra-preenchimento.perigo {
+  background: var(--danger);
+}

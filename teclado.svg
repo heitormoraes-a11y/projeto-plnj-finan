@@ -1,0 +1,54 @@
+import { NavLink } from 'react-router-dom'
+import { usuarioFicticio } from '../data/dadosFicticios'
+import Logo from './Logo'
+import '../styles/layout.css'
+
+// Itens do menu lateral da área logada
+const itensMenu = [
+  { para: '/dashboard', icone: '▦', texto: 'Dashboard' },
+  { para: '/produtos', icone: '⌕', texto: 'Produtos' },
+  { para: '/analise', icone: '⚖', texto: 'Análise de compra' },
+  { para: '/perfil', icone: '☺', texto: 'Perfil' },
+  { para: '/configuracao', icone: '⚙', texto: 'Configuração financeira' },
+]
+
+/**
+ * Menu lateral exibido nas páginas da área logada.
+ * Cada item usa NavLink para ganhar a classe "ativo" na rota atual.
+ */
+export default function Sidebar() {
+  const iniciais = usuarioFicticio.nome
+    .split(' ')
+    .map((parte) => parte[0])
+    .join('')
+
+  return (
+    <aside className="sidebar">
+      <Logo to="/dashboard" />
+
+      <nav className="sidebar-nav">
+        <span className="sidebar-titulo">Menu</span>
+        {itensMenu.map((item) => (
+          <NavLink
+            key={item.para}
+            to={item.para}
+            className={({ isActive }) => (isActive ? 'sidebar-link ativo' : 'sidebar-link')}
+          >
+            <span className="sidebar-icone">{item.icone}</span>
+            {item.texto}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="sidebar-rodape">
+        <div className="perfil-rapido">
+          <div className="avatar">{iniciais}</div>
+          <div className="perfil-rapido-info">
+            <strong>{usuarioFicticio.nome}</strong>
+            <span>Plano gratuito</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  )
+}

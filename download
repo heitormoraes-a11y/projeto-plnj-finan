@@ -1,0 +1,88 @@
+# Finora — controle financeiro e pesquisa de produtos
+
+Projeto em desenvolvimento com React + Vite no frontend, Node.js + Express no backend e PostgreSQL no banco de dados.
+
+## O que já está preparado
+
+- API Express com rotas de cadastro, login, perfil, dados financeiros, metas, produtos e análises.
+- Senhas protegidas com hash bcrypt e autenticação por token JWT.
+- Banco PostgreSQL com script para criar as tabelas.
+- Pesquisa de produtos usando a API pública do Mercado Livre.
+- Integração opcional com OpenAI para explicar uma análise usando somente os valores fornecidos.
+- Tela de cadastro e login conectadas à API.
+- Tela de produtos conectada à busca real do Mercado Livre.
+- Nenhuma avaliação, nota ou comentário de cliente é criado pelo Finora.
+
+## Requisitos
+
+- Node.js instalado.
+- PostgreSQL instalado e iniciado.
+- pgAdmin 4 (para criar o banco e executar o SQL).
+
+## 1. Criar o banco no pgAdmin
+
+1. Abra o pgAdmin e conecte seu servidor PostgreSQL local.
+2. Clique com o botão direito em **Databases**.
+3. Escolha **Create > Database**.
+4. Nome: `finora` e salve.
+5. Clique no banco `finora` e abra **Tools > Query Tool**.
+6. Abra o arquivo `backend/sql/01_criar_banco.sql`, copie todo o conteúdo, cole no Query Tool e execute no botão ▶.
+
+## 2. Configurar o backend
+
+Abra o terminal do VS Code na pasta principal do projeto e execute:
+
+```powershell
+cd backend
+npm install
+Copy-Item .env.example .env
+```
+
+Abra `backend/.env` e coloque a senha que você usa no PostgreSQL em `DB_PASSWORD`. Crie uma chave longa para `JWT_SECRET`. Não compartilhe esse arquivo e não o envie ao GitHub.
+
+Se o PostgreSQL estiver usando outra porta, ajuste `DB_PORT`.
+
+Inicie a API:
+
+```powershell
+npm run dev
+```
+
+A API ficará em `http://localhost:3000`. Acesse `http://localhost:3000/api/status` para conferir se o banco conectou.
+
+## 3. Iniciar o frontend
+
+Abra um segundo terminal no VS Code, volte para a pasta principal do projeto (se estiver dentro de backend, use `cd ..`) e execute:
+
+```powershell
+npm install
+npm run dev
+```
+
+Abra o endereço que o Vite mostrar, normalmente `http://localhost:5173`.
+
+## 4. Integração com IA (opcional)
+
+A pesquisa de produtos não precisa de chave da OpenAI. Para habilitar a explicação por IA, adicione sua própria chave em `OPENAI_API_KEY` no arquivo `backend/.env`. Sem a chave, o cálculo numérico continua disponível e a API informa que a explicação por IA está desativada. Nunca coloque a chave no frontend.
+
+## Endpoints principais
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | `/api/status` | Estado da API e banco |
+| POST | `/api/usuarios/cadastro` | Criar conta |
+| POST | `/api/usuarios/login` | Entrar |
+| GET | `/api/usuarios/me` | Consultar usuário logado |
+| GET / PUT | `/api/financeiro` | Consultar e salvar dados financeiros |
+| GET / POST | `/api/financeiro/metas` | Listar e criar metas |
+| GET | `/api/produtos/buscar?q=notebook` | Pesquisar produtos reais |
+| POST / GET | `/api/analises` | Criar análise e consultar histórico |
+
+Rotas privadas exigem o cabeçalho `Authorization: Bearer SEU_TOKEN`.
+
+## Observações importantes
+
+- O Mercado Livre pode limitar temporariamente as consultas ou mudar os campos retornados. O sistema não inventa informações ausentes.
+- A disponibilidade e o preço são os informados pela fonte no momento da consulta; confirme na página da loja antes de comprar.
+- A análise é uma comparação simples com os valores que a própria pessoa informa. Não é recomendação profissional de investimento ou crédito.
+- A tela inicial e algumas partes do dashboard/perfil ainda contêm conteúdo de demonstração herdado do projeto original. Não use esses exemplos como dados financeiros reais. O cadastro, login, busca de produtos e gravação de dados financeiros estão ligados ao backend; a ligação de todas as telas e o histórico ainda precisam de testes completos.

@@ -1,0 +1,199 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import CampoFormulario from '../components/CampoFormulario'
+import { requisicao } from '../services/api'
+import { formatarMoeda } from '../utils/formatadores'
+import '../styles/paginas.css'
+
+// Etiqueta da classificação devolvida pela análise
+function EtiquetaClassificacao({ classificacao }) {
+  const map = {
+    tranquila: { classe: 'tranquila', texto: 'Compra tranquila' },
+    apertada: { classe: 'apertada', texto: 'Compra apertada' },
+    'nao-recomendada': { classe: 'nao-recomendada', texto: 'Compra não recomendada' },
+  }
+  const item = map[classificacao] || map['nao-recomendada']
+  return (
+    <span className={`etiqueta ${item.classe}`}>
+      <span className="etiqueta-ponto" />
+      {item.texto}
+    </span>
+  )
+}
+
+/**
+ * Análise de compra usando os dados financeiros reais.
+ * Mostra o que falta para pagar à vista, quantos meses de sobra,
+ * e um botão para abrir o produto na loja (quando veio da pesquisa).
+ */
+export default function AnaliseCompra() {
+  const local = useLocation()
+  const produto = local.state?.produto
+
+  const [financeiro, setFinanceiro] = useState(null)
+  const [preco, setPreco] = useState(produto?.preco ?? '')
+  const [parcelas, setParcelas] = useState(12)
+  const [resultado, setResultado] = useState(null)
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  useEffect(() => {
+    requisicao('/financeiro')
+      .then(setFinanceiro)
+      .catch((erroApi) => setErro(erroApi.message))
+  }, [])
+
+  async function analisar(evento) {
+    evento.preventDefault()
+    setErro('')
+    setEnviando(true)
+    try {
+      const resposta = await requisicao('/analises', {
+        method: 'POST',
+        body: JSON.stringify({
+          preco: Number(preco),
+          rendaMensal: Number(financeiro.renda_mensal),
+          gastosMensais: Number(financeiro.gastos_mensais),
+          dinheiroGuardado: Number(financeiro.dinheiro_guardado),
+          produto,
+        }),
+      })
+      setResultado(resposta)
+    } catch (erroAnalise) {
+      setErro(erroAnalise.message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const valorParcela = parcelas > 0 ? Number(preco) / parcelas : 0
+
+  return (
+    <div className="pagina-estreita">
+      <div className="page-header">
+        <h1>Análise de compra</h1>
+        <p>Veja o que falta para pagar e se a compra cabe no seu orçamento real.</p>
+      </div>
+
+      {/* Produto vindo da pesquisa */}
+      {produto && (
+        <section className="card produto-analisado">
+          {produto.imagem && <img src={produto.imagem} alt={produto.nome} />}
+          <div>
+            <span className="produto-analisado-loja">
+              Produto encontrado na pesquisa
+            </span>
+            <h2>{produto.nome}</h2>
+            <strong className="produto-analisado-preco">
+              {produto.preco == null
+                ? 'Preço indisponível'
+                : formatarMoeda(produto.preco, produto.moeda || 'BRL')}
+            </strong>
+          </div>
+        </section>
+      )}
+
+      {!produto && (
+        <div className="card estado-vazio" style={{ marginBottom: 18 }}>
+          <p>Escolha um produto na tela de pesquisa para analisar.</p>
+          <Link to="/produtos" className="btn btn-outline">Ir para produtos</Link>
+        </div>
+      )}
+
+      <form className="card" onSubmit={analisar}>
+        <div className="card-titulo">
+          <h2>Calcular</h2>
+        </div>
+
+        <CampoFormulario
+          label={produto ? 'Preço considerado (pode ajustar)' : 'Preço do produto'}
+          tipo="number"
+          name="preco"
+          value={preco}
+          onChange={(evento) => setPreco(evento.target.value)}
+          min="0"
+          step="any"
+        />
+
+        <div className="seletor-parcelas">
+          {[1, 2, 3, 6, 10, 12, 24].map((opcao) => (
+            <button
+              type="button"
+              key={opcao}
+              className={opcao === parcelas ? 'filtro ativo' : 'filtro'}
+              onClick={() => setParcelas(opcao)}
+            >
+              {opcao === 1 ? 'à vista' : `${opcao}x`}
+            </button>
+          ))}
+        </div>
+
+        {erro && <p role="alert">{erro}</p>}
+
+        <button type="submit" className="btn btn-primary" disabled={enviando}>
+          {enviando ? 'Analisando...' : 'Analisar compra'}
+        </button>
+      </form>
+
+      {/* Resultado com números concretos */}
+      {resultado && (
+        <section className="card">
+          <div className="card-titulo">
+            <h2>Resultado</h2>
+          </div>
+
+          <div className="resultado-destaque">
+            <EtiquetaClassificacao classificacao={resultado.classificacao} />
+            <p>{resultado.analise?.resultado}</p>
+          </div>
+
+          <ul className="resultado-lista">
+            <li>
+              <span>Sobra mensal (renda − gastos)</span>
+              <strong>{formatarMoeda(resultado.numeros.disponivelMensal)}</strong>
+            </li>
+            <li>
+              <span>Dinheiro guardado</span>
+              <strong>{formatarMoeda(resultado.numeros.dinheiroGuardado)}</strong>
+            </li>
+            {resultado.numeros.faltaReserva > 0 && (
+              <li>
+                <span>Falta para pagar à vista com a reserva</span>
+                <strong>{formatarMoeda(resultado.numeros.faltaReserva)}</strong>
+              </li>
+            )}
+            {resultado.numeros.mesesComSobra > 0 && (
+              <li>
+                <span>Meses juntando só a sobra mensal</span>
+                <strong>{resultado.numeros.mesesComSobra} {resultado.numeros.mesesComSobra === 1 ? 'mês' : 'meses'}</strong>
+              </li>
+            )}
+            {parcelas > 1 && (
+              <li>
+                <span>Parcelado em {parcelas}x</span>
+                <strong>{formatarMoeda(valorParcela)} / mês</strong>
+              </li>
+            )}
+          </ul>
+
+          {resultado.explicacao?.disponivel && (
+            <p className="produto-analisado-info">{resultado.explicacao.explicacao}</p>
+          )}
+
+          {/* Botão para o produto na loja real */}
+          {produto?.url && (
+            <a
+              href={produto.url}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-primary btn-full"
+              style={{ marginTop: 16 }}
+            >
+              Ver este produto no Mercado Livre →
+            </a>
+          )}
+        </section>
+      )}
+    </div>
+  )
+}

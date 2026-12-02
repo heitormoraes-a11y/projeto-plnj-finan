@@ -1,0 +1,734 @@
+/* ==========================================================
+   Estilos das páginas — tema sóbrio, sem excessos
+   ========================================================== */
+
+/* ---------- Página inicial ---------- */
+.home-topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(11, 11, 12, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.home-topo-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.home-topo-acoes {
+  display: flex;
+  gap: 10px;
+}
+
+.home-hero {
+  padding: 72px 0 56px;
+  max-width: 640px;
+}
+
+/* Respiro entre a prévia e a seção de recursos */
+.home-hero-texto .hero-preview {
+  margin-bottom: 12px;
+}
+
+.selo {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.home-hero-texto h1 {
+  font-size: 2.4rem;
+  line-height: 1.15;
+}
+
+.home-hero-texto h1 span {
+  color: var(--primary);
+}
+
+.home-hero-texto > p {
+  color: var(--text-soft);
+  margin: 16px 0 26px;
+  max-width: 520px;
+  font-size: 1rem;
+}
+
+.home-hero-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Cartão de prévia do painel — sóbrio, único destaque */
+.hero-preview {
+  margin-top: 48px;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+
+.hero-preview-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.hero-preview-ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.hero-preview-valores {
+  display: flex;
+  gap: 36px;
+  margin-bottom: 14px;
+}
+
+.hero-preview-rotulo {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.hero-preview-valor {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-preview-barra {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.hero-preview-preenchido {
+  width: 34%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.hero-preview-nota {
+  margin-top: 12px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Recursos — lista simples em coluna, sem cartões chamativos */
+.home-recursos {
+  border-top: 1px solid var(--border);
+  padding: 40px 0 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.home-recurso {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.home-recurso-icone {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.home-recurso h3 {
+  margin-bottom: 4px;
+  font-size: 0.98rem;
+}
+
+.home-recurso p {
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+
+.home-rodape {
+  border-top: 1px solid var(--border);
+  padding: 20px 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* ---------- Login e cadastro ---------- */
+.tela-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.auth-lateral {
+  background: var(--bg-soft);
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 1px solid var(--border);
+}
+
+.auth-lateral h2 {
+  font-size: 1.9rem;
+  margin-bottom: 12px;
+  max-width: 380px;
+}
+
+.auth-lateral p {
+  color: var(--text-soft);
+  max-width: 400px;
+}
+
+.auth-lateral-rodape {
+  margin-top: 32px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.auth-formulario-area {
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-cabecalho h1 {
+  font-size: 1.5rem;
+}
+
+.auth-cabecalho p {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+.auth-linha-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.auth-alternativa {
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+
+.auth-alternativa a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ---------- Configuração financeira ---------- */
+.pagina-estreita {
+  max-width: 720px;
+}
+
+.form-grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.form-resumo {
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.form-acoes {
+  display: flex;
+  gap: 10px;
+}
+
+/* ---------- Dashboard ---------- */
+.dashboard-saudacao {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.grid-indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.dashboard-conteudo {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.card-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card-titulo h2 {
+  font-size: 1rem;
+}
+
+.card-titulo span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.card-titulo a {
+  font-size: 0.82rem;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.card-titulo-espacado {
+  margin-bottom: 12px;
+}
+
+.resumo-barras {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resumo-lista,
+.resultado-lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.resumo-lista li,
+.resultado-lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.87rem;
+  color: var(--text-soft);
+}
+
+.resumo-lista strong,
+.resultado-lista strong {
+  color: var(--text);
+}
+
+.resultado-lista + .btn {
+  margin-top: 18px;
+}
+
+.lista-produtos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Cartão de produto em linha (dashboard) */
+.lista-produtos .cartao-produto {
+  flex-direction: row;
+}
+
+.lista-produtos .cartao-produto-imagem {
+  width: 120px;
+  flex-shrink: 0;
+  padding: 10px;
+}
+
+.lista-produtos .cartao-produto-imagem img {
+  height: 80px;
+}
+
+.lista-produtos .cartao-produto-categoria {
+  display: none;
+}
+
+.lista-produtos .cartao-produto-conteudo {
+  padding: 14px 16px 14px 0;
+}
+
+/* ---------- Produtos ---------- */
+.pesquisa {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pesquisa .campo-input {
+  flex: 1;
+}
+
+/* Botões de escolha (categorias e parcelas) */
+.filtro {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: var(--transicao);
+}
+
+.filtro:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
+.filtro.ativo {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.grade-produtos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+/* ---------- Análise de compra ---------- */
+.analise-topo {
+  margin-bottom: 18px;
+}
+
+.produto-analisado {
+  display: flex;
+  gap: 18px;
+}
+
+.produto-analisado img {
+  width: 150px;
+  height: 120px;
+  flex-shrink: 0;
+  object-fit: contain;
+  background: #fff;
+  border-radius: var(--radius-sm);
+}
+
+.produto-analisado-loja {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.produto-analisado h2 {
+  font-size: 1.05rem;
+  margin: 4px 0 6px;
+}
+
+.produto-analisado-preco {
+  font-size: 1.3rem;
+}
+
+.produto-analisado-info {
+  font-size: 0.84rem;
+  color: var(--text-soft);
+  margin: 8px 0 14px;
+}
+
+.resultado-destaque {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+
+.resultado-destaque p {
+  font-size: 0.86rem;
+  color: var(--text-soft);
+}
+
+.secao-classificacoes,
+.secao-comparacao {
+  margin-bottom: 18px;
+}
+
+.grade-classificacoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.opcao-classificacao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  color: var(--text-soft);
+  transition: var(--transicao);
+}
+
+.opcao-classificacao p {
+  font-size: 0.8rem;
+}
+
+.opcao-classificacao:hover {
+  border-color: var(--text-muted);
+}
+
+.opcao-classificacao.ativa {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--text);
+}
+
+.grade-comparacao {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.comparacao-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+}
+
+.comparacao-titulo {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.comparacao-bloco strong {
+  font-size: 1.25rem;
+}
+
+.comparacao-detalhe {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.seletor-parcelas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.seletor-parcelas .filtro {
+  padding: 5px 11px;
+  font-size: 0.76rem;
+}
+
+.comparacao-campo {
+  max-width: 200px;
+  margin-top: 16px;
+}
+
+/* ---------- Perfil ---------- */
+.perfil-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+.perfil-cabecalho h3 {
+  font-size: 1rem;
+}
+
+.avatar-grande {
+  width: 48px;
+  height: 48px;
+  font-size: 0.95rem;
+}
+
+.texto-suave {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.lista-preferencias {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preferencia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+.preferencia strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.preferencia small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.preferencia input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.conta-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1000px) {
+  .home-hero {
+    padding: 56px 0 48px;
+  }
+
+  .home-hero-texto h1 {
+    font-size: 1.9rem;
+  }
+
+  .grid-indicadores {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard-conteudo {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .tela-auth {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-lateral {
+    display: none;
+  }
+
+  .home-recursos {
+    padding: 32px 0 44px;
+  }
+
+  .grade-classificacoes,
+  .grade-comparacao,
+  .form-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .produto-analisado {
+    flex-direction: column;
+  }
+
+  .produto-analisado img {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-hero-texto h1 {
+    font-size: 1.6rem;
+  }
+
+  .grid-indicadores {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-linha-dupla {
+    grid-template-columns: 1fr;
+  }
+
+  .pesquisa {
+    flex-direction: column;
+  }
+
+  .lista-produtos .cartao-produto {
+    flex-direction: column;
+  }
+
+  .lista-produtos .cartao-produto-imagem {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .lista-produtos .cartao-produto-imagem img {
+    height: 120px;
+  }
+
+  .lista-produtos .cartao-produto-conteudo {
+    padding: 0 16px 16px;
+  }
+}

@@ -1,0 +1,22 @@
+import { Outlet } from 'react-router-dom'
+import Sidebar from '../components/Sidebar'
+import BarraSuperior from '../components/BarraSuperior'
+
+/**
+ * Estrutura comum das páginas internas (dashboard, produtos, perfil...).
+ * O <Outlet /> é onde a página da rota atual é renderizada.
+ */
+export default function LayoutApp() {
+  return (
+    <div className="layout-app">
+      <Sidebar />
+
+      <div className="conteudo-app">
+        <BarraSuperior />
+        <main className="pagina">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,17 @@
+import { classificacoes } from '../utils/formatadores'
+import '../styles/components.css'
+
+/**
+ * Etiqueta que exibe a classificação de recomendação de uma compra.
+ * Tipo aceita: 'tranquila' | 'apertada' | 'nao-recomendada'
+ */
+export default function EtiquetaRecomendacao({ tipo }) {
+  const classificacao = classificacoes[tipo]
+
+  return (
+    <span className={`etiqueta ${classificacao.classe}`}>
+      <span className="etiqueta-ponto" />
+      {classificacao.titulo}
+    </span>
+  )
+}

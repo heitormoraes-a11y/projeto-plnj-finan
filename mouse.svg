@@ -1,0 +1,17 @@
+import { Link } from 'react-router-dom'
+import '../styles/components.css'
+
+/**
+ * Logotipo da plataforma.
+ * `to` define para onde o logo leva ao clicar (padrão: página inicial).
+ */
+export default function Logo({ to = '/' }) {
+  return (
+    <Link to={to} className="logo">
+      <span className="logo-mark">F</span>
+      <span className="logo-text">
+        Fin<span>ora</span>
+      </span>
+    </Link>
+  )
+}

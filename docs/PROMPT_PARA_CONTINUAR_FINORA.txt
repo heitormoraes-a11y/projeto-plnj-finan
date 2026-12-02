@@ -1,0 +1,37 @@
+CONTINUE O DESENVOLVIMENTO DO PROJETO FINORA A PARTIR DOS ARQUIVOS EXISTENTES. NÃO RECRIE O PROJETO DO ZERO.
+
+O projeto usa React + Vite no frontend, Node.js + Express no backend e PostgreSQL no banco. Leia primeiro o README.md e percorra src/ e backend/ antes de editar.
+
+O QUE JÁ FOI IMPLEMENTADO:
+- Backend Express em backend/src/server.js.
+- Conexão PostgreSQL em backend/src/config/database.js.
+- SQL das tabelas em backend/sql/01_criar_banco.sql.
+- Cadastro/login com bcrypt e JWT em backend/src/routes/usuarios.js.
+- Rotas de dados financeiros e metas em backend/src/routes/financeiro.js.
+- Pesquisa real do Mercado Livre em backend/src/services/mercadoLivre.js e backend/src/routes/produtos.js.
+- Integração opcional com OpenAI em backend/src/services/ia.js e backend/src/routes/analises.js.
+- Frontend de cadastro, login e busca de produtos já chama a API.
+- Configuração financeira já tenta salvar no backend.
+- Configuração de ambiente de exemplo em backend/.env.example.
+
+TAREFAS QUE FALTAM OU PRECISAM SER CONFERIDAS:
+1. Leia o projeto e identifique erros de integração, importações e incompatibilidades de versão.
+2. Faça a tela Dashboard carregar os dados financeiros do usuário autenticado, sem usar Lucas Almeida nem números fictícios. Mostre estado vazio quando ainda não houver dados.
+3. Faça Perfil e Configuração carregarem/salvarem os dados do usuário correto.
+4. Implemente CRUD básico de metas na interface, usando as rotas existentes.
+5. Implemente a tela de análise usando preço e dados reais selecionados/informados, sem desconto inventado, sem classificação manual enganosa e sem dados de demonstração.
+6. Proteja rotas internas no frontend quando não houver token e crie opção de sair que remova o token.
+7. Corrija qualquer conteúdo demonstrativo que possa ser confundido com dado real. Não invente avaliações, estrelas, comentários, lojas, preços, promoções, descontos ou recomendações.
+8. Trate erros de API, carregamento, formulários vazios e falta de conexão com o PostgreSQL.
+9. Mantenha a interface e o estilo visual do projeto original sempre que possível.
+10. Use JavaScript simples, nomes claros em português e funções pequenas. Não adicione bibliotecas sem necessidade.
+11. Verifique segurança: consultas SQL parametrizadas, senha com hash, JWT apenas no backend, validação de entrada e segredos somente em backend/.env. Nunca exponha chaves no React.
+12. Rode npm install e npm run build no frontend; dentro de backend rode npm install e verifique a sintaxe/execução. Não diga que testou banco ou APIs externas se não teve acesso a eles.
+13. Atualize README.md com instruções simples e exatas para Windows, PowerShell e pgAdmin.
+
+REGRAS:
+- Não apagar as páginas e componentes existentes sem necessidade.
+- Não substituir a integração real por arrays falsos.
+- Não colocar senha real ou chave de API no código.
+- Não inventar resultados quando a API não responder; mostrar mensagem clara.
+- Antes de finalizar, liste arquivos alterados, testes realmente executados e o que ainda depende de senha do PostgreSQL ou chaves do usuário.

@@ -1,0 +1,31 @@
+import { Link } from 'react-router-dom'
+import { usuarioFicticio } from '../data/dadosFicticios'
+import '../styles/layout.css'
+
+/**
+ * Barra superior da área logada.
+ * Mostra o título da página atual e um atalho para o perfil.
+ *
+ * Props:
+ * - titulo: texto exibido no canto esquerdo
+ */
+export default function BarraSuperior({ titulo }) {
+  const iniciais = usuarioFicticio.nome
+    .split(' ')
+    .map((parte) => parte[0])
+    .join('')
+
+  return (
+    <header className="topo-app">
+      <span className="topo-titulo">{titulo}</span>
+
+      <Link to="/perfil" className="perfil-rapido">
+        <div className="perfil-rapido-info">
+          <strong>{usuarioFicticio.nome}</strong>
+          <span>{usuarioFicticio.email}</span>
+        </div>
+        <div className="avatar">{iniciais}</div>
+      </Link>
+    </header>
+  )
+}

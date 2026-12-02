@@ -1,0 +1,92 @@
+// Dados fictícios usados apenas para demonstrar a interface nesta etapa.
+// Depois, cada um destes arquivos pode ser trocado por chamadas a uma API.
+
+export const usuarioFicticio = {
+  nome: 'Lucas Almeida',
+  email: 'lucas.almeida@email.com',
+  idade: 24,
+  desde: 'Março de 2025',
+}
+
+export const dadosFinanceiros = {
+  rendaMensal: 4800,
+  dinheiroGuardado: 12500,
+  gastosMensais: 2650,
+  economiaPretendida: 800,
+  disponivelParaCompras: 1350,
+}
+
+export const categorias = [
+  'Todas',
+  'Informática',
+  'Celulares',
+  'Notebooks',
+  'Automóveis',
+  'Eletrodomésticos',
+  'Games',
+]
+
+export const produtos = [
+  {
+    id: 1,
+    nome: 'Notebook Lenovo IdeaPad 3',
+    categoria: 'Notebooks',
+    loja: 'Magazine Luiza',
+    preco: 2899,
+    imagem: '/img/notebook.svg',
+    recomendacao: 'apertada',
+  },
+  {
+    id: 2,
+    nome: 'Mouse Logitech MX Master 3S',
+    categoria: 'Informática',
+    loja: 'Amazon',
+    preco: 549,
+    imagem: '/img/mouse.svg',
+    recomendacao: 'tranquila',
+  },
+  {
+    id: 3,
+    nome: 'iPhone 15 128GB',
+    categoria: 'Celulares',
+    loja: 'Fast Shop',
+    preco: 5299,
+    imagem: '/img/celular.svg',
+    recomendacao: 'nao-recomendada',
+  },
+  {
+    id: 4,
+    nome: 'Teclado Mecânico Redragon',
+    categoria: 'Informática',
+    loja: 'Kabum',
+    preco: 329,
+    imagem: '/img/teclado.svg',
+    recomendacao: 'tranquila',
+  },
+  {
+    id: 5,
+    nome: 'Fiat Mobi 2021',
+    categoria: 'Automóveis',
+    loja: 'Webmotors',
+    preco: 42900,
+    imagem: '/img/carro.svg',
+    recomendacao: 'nao-recomendada',
+  },
+  {
+    id: 6,
+    nome: 'Monitor LG UltraWide 29"',
+    categoria: 'Informática',
+    loja: 'Terabyte Shop',
+    preco: 1399,
+    imagem: '/img/monitor.svg',
+    recomendacao: 'apertada',
+  },
+]
+
+// Produto usado na página de Análise de Compra
+export const produtoEmAnalise = {
+  nome: 'Notebook Lenovo IdeaPad 3',
+  loja: 'Magazine Luiza',
+  preco: 2899,
+  imagem: '/img/notebook.svg',
+}
