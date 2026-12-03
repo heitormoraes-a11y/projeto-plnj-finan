@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import CampoFormulario from '../components/CampoFormulario'
-import { formatarMoeda } from '../utils/formatadores'
+import { usarMoeda } from '../utils/formatadores'
+import { usarPreferencias } from '../contexto/PreferenciasContexto'
 import { requisicao } from '../services/api'
 import '../styles/paginas.css'
 
@@ -11,6 +12,8 @@ import '../styles/paginas.css'
  */
 export default function Configuracao() {
   const navigate = useNavigate()
+  const { t } = usarPreferencias()
+  const formatar = usarMoeda()
   // Os campos ficam como texto enquanto a pessoa digita (senão apagar o campo viraria 0)
   const [valores, setValores] = useState({ rendaMensal: '', dinheiroGuardado: '', gastosMensais: '', economiaPretendida: '' })
   const [erro, setErro] = useState('')
@@ -66,8 +69,8 @@ export default function Configuracao() {
   return (
     <div className="pagina-estreita">
       <div className="page-header">
-        <h1>Configuração financeira</h1>
-        <p>Informe seus números para que as recomendações fiquem mais precisas.</p>
+        <h1>{t('configTitulo')}</h1>
+        <p>{t('configDesc')}</p>
       </div>
 
       {carregandoDados && <div className="card estado-vazio"><p>Carregando seus dados...</p></div>}
@@ -75,7 +78,7 @@ export default function Configuracao() {
       <form className="card" onSubmit={enviarFormulario} style={carregandoDados ? { visibility: 'hidden' } : undefined}>
         <div className="form-grade">
           <CampoFormulario
-            label="Renda mensal (R$)"
+            label={t('rendaMensalLabel')}
             tipo="number"
             name="rendaMensal"
             value={valores.rendaMensal}
@@ -83,7 +86,7 @@ export default function Configuracao() {
             min="0"
           />
           <CampoFormulario
-            label="Dinheiro guardado (R$)"
+            label={t('dinheiroGuardadoLabel')}
             tipo="number"
             name="dinheiroGuardado"
             value={valores.dinheiroGuardado}
@@ -91,7 +94,7 @@ export default function Configuracao() {
             min="0"
           />
           <CampoFormulario
-            label="Gastos mensais (R$)"
+            label={t('gastosMensaisLabel')}
             tipo="number"
             name="gastosMensais"
             value={valores.gastosMensais}
@@ -99,7 +102,7 @@ export default function Configuracao() {
             min="0"
           />
           <CampoFormulario
-            label="Quanto pretende economizar (R$)"
+            label={t('economiaPretendidaLabel')}
             tipo="number"
             name="economiaPretendida"
             value={valores.economiaPretendida}
@@ -111,14 +114,14 @@ export default function Configuracao() {
         {erro && <p role="alert">{erro}</p>}
         <div className="form-rodape">
           <p className="form-resumo">
-            Sobra estimada por mês: <strong>{formatarMoeda(sobraMensal)}</strong>
+            {t('sobraEstimada')} <strong>{formatar(sobraMensal)}</strong>
           </p>
           <div className="form-acoes">
             <Link to="/dashboard" className="btn btn-outline">
-              Pular por agora
+              {t('pular')}
             </Link>
             <button type="submit" className="btn btn-primary" disabled={carregando}>
-              {carregando ? 'Salvando...' : 'Salvar e continuar'}
+              {carregando ? t('salvando') : t('salvarContinuar')}
             </button>
           </div>
         </div>

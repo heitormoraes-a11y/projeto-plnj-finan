@@ -73,10 +73,37 @@
   color: var(--primary);
 }
 
-.sidebar-rodape {
+.sidebar-preferencias {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin-top: auto;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
-  padding-top: 16px;
+}
+
+.preferencia-seletor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.preferencia-seletor select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.sidebar-rodape {
+  margin-top: 8px;
+  padding-top: 14px;
 }
 
 /* ---------- Área principal ---------- */
@@ -170,6 +197,10 @@
   }
 
   .sidebar-titulo,
+  .sidebar-preferencias {
+    display: none;
+  }
+
   .sidebar-rodape {
     display: none;
   }

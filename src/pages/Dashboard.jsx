@@ -5,7 +5,8 @@ import BarraProgresso from '../components/BarraProgresso'
 import CampoFormulario from '../components/CampoFormulario'
 import { pegarUsuario } from '../utils/autenticacao'
 import { requisicao } from '../services/api'
-import { formatarMoeda } from '../utils/formatadores'
+import { usarMoeda } from '../utils/formatadores'
+import { usarPreferencias } from '../contexto/PreferenciasContexto'
 import '../styles/paginas.css'
 
 /**
@@ -13,6 +14,8 @@ import '../styles/paginas.css'
  */
 export default function Dashboard() {
   const usuario = pegarUsuario()
+  const { t } = usarPreferencias()
+  const formatar = usarMoeda()
   const [financeiro, setFinanceiro] = useState(null)
   const [metas, setMetas] = useState([])
   const [erro, setErro] = useState('')
@@ -59,11 +62,11 @@ export default function Dashboard() {
     <div className="dashboard">
       <div className="page-header dashboard-saudacao">
         <div>
-          <h1>Olá, {usuario?.nome?.split(' ')[0] || 'usuário'} 👋</h1>
-          <p>Aqui está o resumo da sua situação financeira deste mês.</p>
+          <h1>{t('ola')}, {usuario?.nome?.split(' ')[0] || 'usuário'} 👋</h1>
+          <p>{t('resumoMes')}</p>
         </div>
         <Link to="/produtos" className="btn btn-primary">
-          Pesquisar produtos
+          {t('pesquisarProdutos')}
         </Link>
       </div>
 
@@ -75,27 +78,27 @@ export default function Dashboard() {
       )}
 
       <section className="grid-indicadores">
-        <CartaoResumo titulo="Sobra livre no mês" valor={saldoLivre} descricao="Renda menos gastos" destaque />
-        <CartaoResumo titulo="Renda mensal" valor={rendaMensal} descricao="Receita recorrente" />
-        <CartaoResumo titulo="Total guardado" valor={dinheiroGuardado} descricao="Reserva atual" />
-        <CartaoResumo titulo="Gastos mensais" valor={gastosMensais} descricao="Despesas do mês" />
+        <CartaoResumo titulo={t('sobraLivre')} valor={formatar(saldoLivre)} descricao={t('descSobra')} destaque />
+        <CartaoResumo titulo={t('rendaMensal')} valor={formatar(rendaMensal)} descricao={t('descRenda')} />
+        <CartaoResumo titulo={t('totalGuardado')} valor={formatar(dinheiroGuardado)} descricao={t('descGuardado')} />
+        <CartaoResumo titulo={t('gastosMensais')} valor={formatar(gastosMensais)} descricao={t('descGastos')} />
       </section>
 
       <div className="dashboard-conteudo">
         <section className="card">
           <div className="card-titulo">
-            <h2>Resumo financeiro</h2>
-            <Link to="/configuracao">Editar</Link>
+            <h2>{t('resumoFinanceiro')}</h2>
+            <Link to="/configuracao">{t('configuracao')}</Link>
           </div>
 
           <div className="resumo-barras">
             <BarraProgresso
-              rotulo="Gastos sobre a renda"
+              rotulo={t('gastosSobreRenda')}
               valor={percentualGastos}
               cor={percentualGastos > 70 ? 'perigo' : 'primaria'}
             />
             <BarraProgresso
-              rotulo="Economia pretendida"
+              rotulo={t('economiaPretendida')}
               valor={rendaMensal > 0 ? (economiaPretendida / rendaMensal) * 100 : 0}
               cor="sucesso"
             />
@@ -103,21 +106,21 @@ export default function Dashboard() {
 
           <ul className="resumo-lista">
             <li>
-              <span>Sobra livre por mês</span>
-              <strong>{formatarMoeda(saldoLivre)}</strong>
+              <span>{t('sobraPorMes')}</span>
+              <strong>{formatar(saldoLivre)}</strong>
             </li>
             <li>
-              <span>Reserva cobre</span>
+              <span>{t('reservaCobre')}</span>
               <strong>
                 {gastosMensais > 0
-                  ? `${reservaMeses.toFixed(1)} meses de gastos`
-                  : 'Informe seus gastos para ver'}
+                  ? `${reservaMeses.toFixed(1)} ${t('mesesGastos')}`
+                  : '—'}
               </strong>
             </li>
           </ul>
         </section>
 
-        <SecaoMetas metas={metas} />
+        <SecaoMetas metas={metas} t={t} formatar={formatar} />
       </div>
     </div>
   )
@@ -126,7 +129,7 @@ export default function Dashboard() {
 /**
  * Lista de metas com formulário para criar nova meta.
  */
-function SecaoMetas({ metas }) {
+function SecaoMetas({ metas, t, formatar }) {
   const [descricao, setDescricao] = useState('')
   const [valorObjetivo, setValorObjetivo] = useState('')
   const [valorAtual, setValorAtual] = useState('')
@@ -172,8 +175,8 @@ function SecaoMetas({ metas }) {
   return (
     <section className="card">
       <div className="card-titulo">
-        <h2>Metas</h2>
-        <span>{lista.length > 0 ? `${lista.length} cadastrada(s)` : 'Nenhuma meta ainda'}</span>
+        <h2>{t('metas')}</h2>
+        <span>{lista.length > 0 ? `${lista.length} ${t('metasCadastradas')}` : t('nenhumaMeta')}</span>
       </div>
 
       {lista.length > 0 && (
@@ -182,13 +185,13 @@ function SecaoMetas({ metas }) {
             <li key={meta.id}>
               <span>{meta.descricao}</span>
               <strong>
-                {formatarMoeda(Number(meta.valor_atual))} de {formatarMoeda(Number(meta.valor_objetivo))}
+                {formatar(Number(meta.valor_atual))} de {formatar(Number(meta.valor_objetivo))}
                 <button
                   type="button"
                   className="btn btn-outline btn-pequeno"
                   onClick={() => removerMeta(meta.id)}
                 >
-                  Remover
+                  {t('remover')}
                 </button>
               </strong>
             </li>
@@ -198,7 +201,7 @@ function SecaoMetas({ metas }) {
 
       <form className="form-meta" onSubmit={criarMeta}>
         <CampoFormulario
-          label="Descrição da meta"
+          label={t('descMeta')}
           name="descricao"
           value={descricao}
           onChange={(evento) => setDescricao(evento.target.value)}
@@ -206,25 +209,27 @@ function SecaoMetas({ metas }) {
         />
         <div className="form-grade">
           <CampoFormulario
-            label="Valor objetivo (R$)"
+            label={t('valorObjetivo')}
             tipo="number"
             name="valorObjetivo"
             value={valorObjetivo}
             onChange={(evento) => setValorObjetivo(evento.target.value)}
             min="0"
+            step="any"
           />
           <CampoFormulario
-            label="Já guardado (R$)"
+            label={t('jaGuardado')}
             tipo="number"
             name="valorAtual"
             value={valorAtual}
             onChange={(evento) => setValorAtual(evento.target.value)}
             min="0"
+            step="any"
           />
         </div>
         {erro && <p role="alert">{erro}</p>}
         <button type="submit" className="btn btn-primary" disabled={salvando}>
-          {salvando ? 'Salvando...' : 'Criar meta'}
+          {salvando ? t('salvando') : t('criarMeta')}
         </button>
       </form>
     </section>

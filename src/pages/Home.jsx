@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { pegarToken } from '../utils/autenticacao'
+import { usarPreferencias } from '../contexto/PreferenciasContexto'
 import '../styles/paginas.css'
 
 // Destaques apresentados na página inicial
@@ -27,6 +28,7 @@ const recursos = [
  */
 export default function Home() {
   const logado = Boolean(pegarToken())
+  const { t } = usarPreferencias()
 
   return (
     <div className="home">
@@ -35,11 +37,11 @@ export default function Home() {
         <div className="container home-topo-conteudo">
           <div className="home-topo-acoes">
             {logado ? (
-              <Link to="/dashboard" className="btn btn-primary">Ir para o painel</Link>
+              <Link to="/dashboard" className="btn btn-primary">{t('irPainel')}</Link>
             ) : (
               <>
-                <Link to="/entrar" className="btn btn-outline">Entrar</Link>
-                <Link to="/cadastro" className="btn btn-primary">Criar conta</Link>
+                <Link to="/entrar" className="btn btn-outline">{t('entrar')}</Link>
+                <Link to="/cadastro" className="btn btn-primary">{t('criarConta')}</Link>
               </>
             )}
           </div>
@@ -49,22 +51,21 @@ export default function Home() {
       {/* Apresentação principal */}
       <section className="container home-hero">
         <div className="home-hero-texto">
-          <span className="selo">Controle financeiro pessoal</span>
+          <span className="selo">{t('homeSelo')}</span>
           <h1>
-            Decida suas compras com <span>consciência financeira</span>
+            {t('homeTitulo1')} <span>{t('homeTitulo2')}</span>
           </h1>
           <p>
-            O Finora organiza sua vida financeira e mostra, antes de comprar, se aquela
-            despesa cabe no seu planejamento — sem planilhas complicadas.
+            {t('homeTexto')}
           </p>
 
           <div className="home-hero-botoes">
             <Link to={logado ? '/dashboard' : '/cadastro'} className="btn btn-primary">
-              {logado ? 'Ir para o painel' : 'Começar gratuitamente'}
+              {logado ? t('irPainel') : t('comecar')}
             </Link>
             {!logado && (
               <Link to="/entrar" className="btn btn-outline">
-                Já tenho conta
+                {t('tenhoConta')}
               </Link>
             )}
           </div>

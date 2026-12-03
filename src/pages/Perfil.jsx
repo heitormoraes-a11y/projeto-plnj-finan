@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { pegarUsuario, limparSessao } from '../utils/autenticacao'
 import { requisicao } from '../services/api'
-import { formatarMoeda } from '../utils/formatadores'
+import { usarMoeda } from '../utils/formatadores'
+import { usarPreferencias } from '../contexto/PreferenciasContexto'
 import '../styles/paginas.css'
 
 /**
@@ -10,6 +11,8 @@ import '../styles/paginas.css'
  */
 export default function Perfil() {
   const navigate = useNavigate()
+  const { t, preferencias } = usarPreferencias()
+  const formatar = usarMoeda()
   const [usuario, setUsuario] = useState(pegarUsuario())
   const [financeiro, setFinanceiro] = useState(null)
   const [erro, setErro] = useState('')
@@ -39,14 +42,14 @@ export default function Perfil() {
   return (
     <div>
       <div className="page-header">
-        <h1>Perfil e configurações</h1>
-        <p>Gerencie seus dados e a conta.</p>
+        <h1>{t('perfilTitulo')}</h1>
+        <p>{t('perfilDesc')}</p>
       </div>
 
       <div className="grid-2">
         <section className="card">
           <div className="card-titulo">
-            <h2>Informações do usuário</h2>
+            <h2>{t('infosUsuario')}</h2>
           </div>
 
           <div className="perfil-cabecalho">
@@ -55,7 +58,7 @@ export default function Perfil() {
               <h3>{usuario?.nome}</h3>
               {usuario?.criado_em && (
                 <span className="texto-suave">
-                  Conta criada em {new Date(usuario.criado_em).toLocaleDateString('pt-BR')}
+                  {t('contaCriada')} {new Date(usuario.criado_em).toLocaleDateString(preferencias.idioma)}
                 </span>
               )}
             </div>
@@ -63,17 +66,17 @@ export default function Perfil() {
 
           <ul className="resultado-lista">
             <li>
-              <span>E-mail</span>
+              <span>{t('email')}</span>
               <strong>{usuario?.email}</strong>
             </li>
             <li>
-              <span>Renda mensal cadastrada</span>
-              <strong>{financeiro ? formatarMoeda(Number(financeiro.renda_mensal) || 0) : '—'}</strong>
+              <span>{t('rendaCadastrada')}</span>
+              <strong>{financeiro ? formatar(Number(financeiro.renda_mensal) || 0) : '—'}</strong>
             </li>
           </ul>
 
           <Link to="/configuracao" className="btn btn-outline btn-full">
-            Editar dados financeiros
+            {t('editarDados')}
           </Link>
         </section>
 
@@ -85,7 +88,7 @@ export default function Perfil() {
             Ao sair, o token desta sessão é removido do navegador. Será preciso entrar novamente.
           </p>
           <button type="button" className="btn btn-outline btn-full" onClick={sairDaConta}>
-            Sair da conta
+            {t('sairDaConta')}
           </button>
         </section>
       </div>

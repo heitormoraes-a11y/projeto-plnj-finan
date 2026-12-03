@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import CampoFormulario from '../components/CampoFormulario'
 import { requisicao } from '../services/api'
-import { formatarMoeda } from '../utils/formatadores'
+import { usarMoeda } from '../utils/formatadores'
+import { usarPreferencias } from '../contexto/PreferenciasContexto'
 import '../styles/paginas.css'
 
 // Etiqueta da classificação devolvida pela análise
@@ -29,6 +30,8 @@ function EtiquetaClassificacao({ classificacao }) {
 export default function AnaliseCompra() {
   const local = useLocation()
   const produto = local.state?.produto
+  const { t } = usarPreferencias()
+  const formatar = usarMoeda()
 
   const [financeiro, setFinanceiro] = useState(null)
   const [preco, setPreco] = useState(produto?.preco ?? '')
@@ -71,8 +74,8 @@ export default function AnaliseCompra() {
   return (
     <div className="pagina-estreita">
       <div className="page-header">
-        <h1>Análise de compra</h1>
-        <p>Veja o que falta para pagar e se a compra cabe no seu orçamento real.</p>
+        <h1>{t('analiseTitulo')}</h1>
+        <p>{t('analiseDesc')}</p>
       </div>
 
       {/* Produto vindo da pesquisa */}
@@ -81,13 +84,13 @@ export default function AnaliseCompra() {
           {produto.imagem && <img src={produto.imagem} alt={produto.nome} />}
           <div>
             <span className="produto-analisado-loja">
-              Produto encontrado na pesquisa
+              {t('produtoEncontrado')}
             </span>
             <h2>{produto.nome}</h2>
             <strong className="produto-analisado-preco">
               {produto.preco == null
-                ? 'Preço indisponível'
-                : formatarMoeda(produto.preco, produto.moeda || 'BRL')}
+                ? t('precoIndisponivel')
+                : formatar(produto.preco, produto.moeda)}
             </strong>
           </div>
         </section>
@@ -95,8 +98,8 @@ export default function AnaliseCompra() {
 
       {!produto && (
         <div className="card estado-vazio" style={{ marginBottom: 18 }}>
-          <p>Escolha um produto na tela de pesquisa para analisar.</p>
-          <Link to="/produtos" className="btn btn-outline">Ir para produtos</Link>
+          <p>{t('escolhaProduto')}</p>
+          <Link to="/produtos" className="btn btn-outline">{t('irParaProdutos')}</Link>
         </div>
       )}
 
@@ -106,7 +109,7 @@ export default function AnaliseCompra() {
         </div>
 
         <CampoFormulario
-          label={produto ? 'Preço considerado (pode ajustar)' : 'Preço do produto'}
+          label={produto ? t('precoConsiderado') : t('precoProduto')}
           tipo="number"
           name="preco"
           value={preco}
@@ -123,7 +126,7 @@ export default function AnaliseCompra() {
               className={opcao === parcelas ? 'filtro ativo' : 'filtro'}
               onClick={() => setParcelas(opcao)}
             >
-              {opcao === 1 ? 'à vista' : `${opcao}x`}
+              {opcao === 1 ? t('avista') : `${opcao}x`}
             </button>
           ))}
         </div>
@@ -131,7 +134,7 @@ export default function AnaliseCompra() {
         {erro && <p role="alert">{erro}</p>}
 
         <button type="submit" className="btn btn-primary" disabled={enviando}>
-          {enviando ? 'Analisando...' : 'Analisar compra'}
+          {enviando ? t('analisando') : t('analisarCompra')}
         </button>
       </form>
 
@@ -139,7 +142,7 @@ export default function AnaliseCompra() {
       {resultado && (
         <section className="card">
           <div className="card-titulo">
-            <h2>Resultado</h2>
+            <h2>{t('resultado')}</h2>
           </div>
 
           <div className="resultado-destaque">
@@ -149,29 +152,29 @@ export default function AnaliseCompra() {
 
           <ul className="resultado-lista">
             <li>
-              <span>Sobra mensal (renda − gastos)</span>
-              <strong>{formatarMoeda(resultado.numeros.disponivelMensal)}</strong>
+              <span>{t('sobraMensal')}</span>
+              <strong>{formatar(resultado.numeros.disponivelMensal)}</strong>
             </li>
             <li>
-              <span>Dinheiro guardado</span>
-              <strong>{formatarMoeda(resultado.numeros.dinheiroGuardado)}</strong>
+              <span>{t('dinheiroGuardado')}</span>
+              <strong>{formatar(resultado.numeros.dinheiroGuardado)}</strong>
             </li>
             {resultado.numeros.faltaReserva > 0 && (
               <li>
-                <span>Falta para pagar à vista com a reserva</span>
-                <strong>{formatarMoeda(resultado.numeros.faltaReserva)}</strong>
+                <span>{t('faltaReserva')}</span>
+                <strong>{formatar(resultado.numeros.faltaReserva)}</strong>
               </li>
             )}
             {resultado.numeros.mesesComSobra > 0 && (
               <li>
-                <span>Meses juntando só a sobra mensal</span>
-                <strong>{resultado.numeros.mesesComSobra} {resultado.numeros.mesesComSobra === 1 ? 'mês' : 'meses'}</strong>
+                <span>{t('mesesSobra')}</span>
+                <strong>{resultado.numeros.mesesComSobra} {resultado.numeros.mesesComSobra === 1 ? t('mes') : t('meses')}</strong>
               </li>
             )}
             {parcelas > 1 && (
               <li>
-                <span>Parcelado em {parcelas}x</span>
-                <strong>{formatarMoeda(valorParcela)} / mês</strong>
+                <span>{t('parceladoEm')} {parcelas}x</span>
+                <strong>{formatar(valorParcela)} {t('porMes')}</strong>
               </li>
             )}
           </ul>
@@ -189,7 +192,7 @@ export default function AnaliseCompra() {
               className="btn btn-primary btn-full"
               style={{ marginTop: 16 }}
             >
-              Ver este produto no Mercado Livre →
+              {t('verNaLoja')} {produto.loja || '—'} →
             </a>
           )}
         </section>
