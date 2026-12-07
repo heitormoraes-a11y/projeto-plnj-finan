@@ -3,6 +3,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { traduzir } from '../utils/traducoes'
+import { requisicao } from '../services/api'
 
 // Moedas que o seletor oferece
 export const MOEDAS = [
@@ -31,8 +32,9 @@ const PreferenciasContexto = createContext()
 
 const PADRAO = { idioma: 'pt-BR', moeda: 'BRL' }
 
-// Taxas de câmbio em cache (1 BRL equivale a X da moeda)
-// Atualizadas de hora em hora pela AwesomeAPI
+// Taxa de câmbio (1 BRL equivale a X da moeda)
+// Buscada via backend (GET /api/indicadores/cambio/{moeda}), que consulta
+// a BrasilAPI com fallback na AwesomeAPI. Nenhuma cotação é inventada.
 export function PreferenciasProvider({ children }) {
   const [preferencias, setPreferencias] = useState(() => {
     try {
@@ -43,29 +45,58 @@ export function PreferenciasProvider({ children }) {
     }
   })
   const [taxa, setTaxa] = useState(1) // quanto vale 1 BRL na moeda escolhida
+  const [cotacoes, setCotacoes] = useState({ BRL: 1 }) // moeda -> quanto 1 unidade vale em BRL
+  const [erroCambio, setErroCambio] = useState('')
 
-  // Salva no navegador sempre que muda
+  // Busca cotações de todas as moedas suportadas (em BRL) uma vez ao montar
   useEffect(() => {
-    localStorage.setItem('finora_preferencias', JSON.stringify(preferencias))
-  }, [preferencias])
+    let cancelado = false
+    async function carregarCotacoes() {
+      const resultado = { BRL: 1 }
+      await Promise.all(
+        MOEDAS.filter((m) => m.codigo !== 'BRL').map(async (m) => {
+          try {
+            const dados = await requisicao(`/indicadores/cambio/${m.codigo}`)
+            const valor = Number(dados.valor)
+            if (Number.isFinite(valor) && valor > 0) resultado[m.codigo] = valor
+          } catch {
+            // mantém ausente; conversão cairá para 1:1
+          }
+        }),
+      )
+      if (!cancelado) setCotacoes(resultado)
+    }
+    carregarCotacoes()
+    return () => { cancelado = true }
+  }, [])
 
-  // Busca a taxa de câmbio quando a moeda muda (ou a cada hora)
+  // Busca a taxa de câmbio no backend quando a moeda muda (ou a cada hora)
   useEffect(() => {
     if (preferencias.moeda === 'BRL') {
       setTaxa(1)
+      setErroCambio('')
       return
     }
     let cancelado = false
-    fetch(`https://economia.awesomeapi.com.br/json/last/BRL-${preferencias.moeda}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
+    requisicao(`/indicadores/cambio/${preferencias.moeda}`)
       .then((dados) => {
         if (cancelado) return
-        const chave = `BRL${preferencias.moeda}`
-        const taxaBRL = Number(dados[chave]?.bid)
-        if (taxaBRL > 0) setTaxa(taxaBRL)
-        else setTaxa(1)
+        // A API devolve quanto 1 unidade da moeda vale em BRL.
+        // Invertemos para ter quanto 1 BRL vale na moeda de exibição.
+        const valorBRL = Number(dados.valor)
+        if (Number.isFinite(valorBRL) && valorBRL > 0) {
+          setTaxa(1 / valorBRL)
+          setErroCambio('')
+        } else {
+          setTaxa(1)
+          setErroCambio('Cotação indisponível; exibindo valores em paridade 1:1.')
+        }
       })
-      .catch(() => !cancelado && setTaxa(1))
+      .catch((erroApi) => {
+        if (cancelado) return
+        setTaxa(1)
+        setErroCambio(erroApi.message)
+      })
     const intervalo = setInterval(() => setPreferencias((p) => ({ ...p })), 60 * 60 * 1000)
     return () => {
       cancelado = true
@@ -83,7 +114,7 @@ export function PreferenciasProvider({ children }) {
   }
 
   return (
-    <PreferenciasContexto.Provider value={{ preferencias, atualizar, t, taxa }}>
+    <PreferenciasContexto.Provider value={{ preferencias, atualizar, t, taxa, erroCambio, cotacoes }}>
       {children}
     </PreferenciasContexto.Provider>
   )

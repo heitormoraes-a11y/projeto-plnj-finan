@@ -41,7 +41,10 @@ export default function Login() {
           <CampoFormulario label="E-mail" tipo="email" name="email" value={formulario.email} onChange={atualizarCampo} placeholder="voce@email.com" />
           <CampoFormulario label="Senha" tipo="password" name="senha" value={formulario.senha} onChange={atualizarCampo} placeholder="••••••••" />
           {erro && <p role="alert">{erro}</p>}
-          <button type="submit" className="btn btn-primary btn-full" disabled={carregando}>{carregando ? t('analisando') : t('entrar')}</button>
+          <button type="submit" className="btn btn-primary btn-full" disabled={carregando}>{carregando ? t('enviando') : t('entrar')}</button>
+          <p className="auth-alternativa" style={{ marginTop: 4 }}>
+            <Link to="/recuperar-senha">{t('esqueciSenha')}</Link>
+          </p>
           <p className="auth-alternativa">{t('semConta')}<Link to="/cadastro">{t('cadastreSe')}</Link></p>
         </form>
       </section>

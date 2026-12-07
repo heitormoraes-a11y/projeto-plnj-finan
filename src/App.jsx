@@ -4,6 +4,7 @@ import LayoutApp from './layouts/LayoutApp'
 import RotasProtegidas from './components/RotasProtegidas'
 import Home from './pages/Home'
 import Login from './pages/Login'
+import RecuperarSenha from './pages/RecuperarSenha'
 import Cadastro from './pages/Cadastro'
 import Configuracao from './pages/Configuracao'
 import Dashboard from './pages/Dashboard'
@@ -17,6 +18,7 @@ export default function App() {
       <Route element={<LayoutPublico />}>
         <Route path="/" element={<Home />} />
         <Route path="/entrar" element={<Login />} />
+        <Route path="/recuperar-senha" element={<RecuperarSenha />} />
         <Route path="/cadastro" element={<Cadastro />} />
       </Route>
 

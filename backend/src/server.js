@@ -6,6 +6,7 @@ import usuariosRoutes from './routes/usuarios.js'
 import financeiroRoutes from './routes/financeiro.js'
 import produtosRoutes from './routes/produtos.js'
 import analisesRoutes from './routes/analises.js'
+import indicadoresRoutes from './routes/indicadores.js'
 
 dotenv.config()
 const app = express()
@@ -31,6 +32,7 @@ app.use('/api/usuarios', usuariosRoutes)
 app.use('/api/financeiro', financeiroRoutes)
 app.use('/api/produtos', produtosRoutes)
 app.use('/api/analises', analisesRoutes)
+app.use('/api/indicadores', indicadoresRoutes)
 
 app.use((req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }))
 app.use((erro, req, res, next) => {

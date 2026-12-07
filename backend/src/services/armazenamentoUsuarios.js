@@ -1,0 +1,57 @@
+// Armazenamento alternativo de usuários em arquivo JSON.
+// Usado quando o PostgreSQL não está acessível (senha errada, banco desligado).
+// Mantém hash bcrypt igual ao banco, para que os dados sejam compatíveis:
+// quando o PostgreSQL voltar, basta cadastrar novamente ou migrar os registros.
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const PASTA_DADOS = path.join(__dirname, '..', '..', 'data')
+const ARQUIVO = path.join(PASTA_DADOS, 'usuarios.json')
+
+function carregar() {
+  try {
+    return JSON.parse(fs.readFileSync(ARQUIVO, 'utf-8'))
+  } catch {
+    return []
+  }
+}
+
+function salvar(lista) {
+  fs.mkdirSync(PASTA_DADOS, { recursive: true })
+  fs.writeFileSync(ARQUIVO, JSON.stringify(lista, null, 2), 'utf-8')
+}
+
+export function buscarPorEmail(email) {
+  const chave = String(email).trim().toLowerCase()
+  return carregar().find((u) => u.email === chave) || null
+}
+
+export function buscarPorId(id) {
+  return carregar().find((u) => u.id === id) || null
+}
+
+export function criar({ nome, email, senhaHash }) {
+  const lista = carregar()
+  const novo = {
+    id: lista.length ? Math.max(...lista.map((u) => u.id)) + 1 : 1,
+    nome: nome.trim(),
+    email: String(email).trim().toLowerCase(),
+    senha_hash: senhaHash,
+    criado_em: new Date().toISOString(),
+  }
+  lista.push(novo)
+  salvar(lista)
+  return { id: novo.id, nome: novo.nome, email: novo.email }
+}
+
+export function atualizarSenha(email, senhaHash) {
+  const lista = carregar()
+  const chave = String(email).trim().toLowerCase()
+  const usuario = lista.find((u) => u.email === chave)
+  if (!usuario) return null
+  usuario.senha_hash = senhaHash
+  salvar(lista)
+  return { id: usuario.id }
+}

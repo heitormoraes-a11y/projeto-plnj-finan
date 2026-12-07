@@ -19,6 +19,8 @@ export default function Dashboard() {
   const [financeiro, setFinanceiro] = useState(null)
   const [metas, setMetas] = useState([])
   const [erro, setErro] = useState('')
+  const [indicadores, setIndicadores] = useState(null)
+  const [erroIndicadores, setErroIndicadores] = useState('')
 
   useEffect(() => {
     Promise.all([requisicao('/financeiro'), requisicao('/financeiro/metas')])
@@ -27,6 +29,10 @@ export default function Dashboard() {
         setMetas(Array.isArray(listaMetas) ? listaMetas : [])
       })
       .catch((erroApi) => setErro(erroApi.message))
+    // Indicadores (Selic/CDI) via backend; erro não bloqueia o painel
+    requisicao('/indicadores')
+      .then(setIndicadores)
+      .catch((erroApi) => setErroIndicadores(erroApi.message))
   }, [])
 
   if (erro) {
@@ -122,7 +128,42 @@ export default function Dashboard() {
 
         <SecaoMetas metas={metas} t={t} formatar={formatar} />
       </div>
+
+      <SecaoIndicadores indicadores={indicadores} erro={erroIndicadores} t={t} />
     </div>
+  )
+}
+
+/**
+ * Cartões com as taxas oficiais atuais (Selic/CDI), via backend.
+ */
+function SecaoIndicadores({ indicadores, erro, t }) {
+  if (!indicadores) {
+    return (
+      <section className="card" style={{ marginTop: 16 }}>
+        <div className="card-titulo">
+          <h2>{t('indicadoresTitulo')}</h2>
+        </div>
+        <p className="texto-suave">{erro ? `${t('indicadoresErro')} ${erro}` : 'Carregando...'}</p>
+      </section>
+    )
+  }
+  return (
+    <section className="card" style={{ marginTop: 16 }}>
+      <div className="card-titulo">
+        <h2>{t('indicadoresTitulo')}</h2>
+        <span>{t('indicadoresDesc')}</span>
+      </div>
+      <div className="grid-indicadores">
+        <CartaoResumo titulo={t('selic')} valor={`${indicadores.selic}%`} descricao={t('indicadoresDesc')} />
+        {indicadores.cdi != null && (
+          <CartaoResumo titulo={t('cdi')} valor={`${indicadores.cdi}%`} descricao={t('indicadoresDesc')} />
+        )}
+        {indicadores.poupanca != null && (
+          <CartaoResumo titulo={t('poupanca')} valor={`${indicadores.poupanca}%`} descricao={t('indicadoresDesc')} />
+        )}
+      </div>
+    </section>
   )
 }
 

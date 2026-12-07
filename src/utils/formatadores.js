@@ -19,12 +19,13 @@ export function formatarMoeda(valor, moeda = 'BRL', idioma = 'pt-BR') {
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
 
 export function usarMoeda() {
-  const { preferencias, taxa } = usarPreferencias()
+  const { preferencias, taxa, cotacoes } = usarPreferencias()
   return (valor, moedaOverride) => {
-    const moedaExibicao = moedaOverride || preferencias.moeda
-    // Valores do sistema (financeiro) estão em BRL: converte pela taxa.
-    // Valores de produto têm moeda própria (moedaOverride): exibe como estão.
-    const fator = moedaOverride ? 1 : taxa
-    return formatarMoeda(Number(valor || 0) * fator, moedaExibicao, preferencias.idioma)
+    const moedaExibicao = preferencias.moeda
+    const cotacaoOrigem = cotacoes?.[moedaOverride || 'BRL'] || 1
+    const cotacaoDestino = cotacoes?.[moedaExibicao] || 1
+    // Converte do valor original (BRL ou moeda do produto) para a moeda de exibição
+    const valorConvertido = Number(valor || 0) * (cotacaoOrigem / cotacaoDestino)
+    return formatarMoeda(valorConvertido, moedaExibicao, preferencias.idioma)
   }
 }

@@ -30,7 +30,7 @@ function EtiquetaClassificacao({ classificacao }) {
 export default function AnaliseCompra() {
   const local = useLocation()
   const produto = local.state?.produto
-  const { t } = usarPreferencias()
+  const { t, preferencias } = usarPreferencias()
   const formatar = usarMoeda()
 
   const [financeiro, setFinanceiro] = useState(null)
@@ -39,16 +39,26 @@ export default function AnaliseCompra() {
   const [resultado, setResultado] = useState(null)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [feriados, setFeriados] = useState([])
+  const [erroFeriados, setErroFeriados] = useState('')
 
   useEffect(() => {
     requisicao('/financeiro')
       .then(setFinanceiro)
       .catch((erroApi) => setErro(erroApi.message))
+    // Feriados ajudam a planejar a compra por período (ex.: receber 13º antes)
+    requisicao('/indicadores/feriados/proximos?quantidade=3')
+      .then(setFeriados)
+      .catch((erroApi) => setErroFeriados(erroApi.message))
   }, [])
 
   async function analisar(evento) {
     evento.preventDefault()
     setErro('')
+    if (!financeiro) {
+      setErro('Cadastre seus dados financeiros antes de analisar. Vá em Configuração.')
+      return
+    }
     setEnviando(true)
     try {
       const resposta = await requisicao('/analises', {
@@ -92,6 +102,11 @@ export default function AnaliseCompra() {
                 ? t('precoIndisponivel')
                 : formatar(produto.preco, produto.moeda)}
             </strong>
+            {produto.url && (
+              <a className="btn btn-outline btn-pequeno" href={produto.url} target="_blank" rel="noreferrer" style={{ marginTop: 8, display: 'inline-block' }}>
+                Ir para a loja
+              </a>
+            )}
           </div>
         </section>
       )}
@@ -197,6 +212,29 @@ export default function AnaliseCompra() {
           )}
         </section>
       )}
+
+      {/* Planejamento por período: próximos feriados nacionais (via backend) */}
+      <section className="card">
+        <div className="card-titulo">
+          <h2>{t('proximosFeriados')}</h2>
+        </div>
+        {erroFeriados ? (
+          <p className="texto-suave">{t('semFeriados')} {erroFeriados}</p>
+        ) : feriados.length === 0 ? (
+          <p className="texto-suave">Carregando...</p>
+        ) : (
+          <ul className="resultado-lista">
+            {feriados.map((feriado) => (
+              <li key={feriado.data}>
+                <span>
+                  {new Date(`${feriado.data}T12:00:00`).toLocaleDateString(preferencias.idioma)} — {feriado.nome}
+                </span>
+                <strong>{feriado.diaSemana}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

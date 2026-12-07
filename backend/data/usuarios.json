@@ -1,0 +1,9 @@
+[
+  {
+    "id": 1,
+    "nome": "heitor",
+    "email": "heitor_moraes@estudante.sesisenai.org.br",
+    "senha_hash": "$2a$10$g.OJWKS2PUHH3mMnqFUMoudYjo6y0X/AeBYb9vmqSFOn49BRRz3cu",
+    "criado_em": "2026-12-07T18:27:25.939Z"
+  }
+]
