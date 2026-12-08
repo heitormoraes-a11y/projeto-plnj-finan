@@ -77,13 +77,13 @@ export default function Home() {
               Painel Planpay
             </div>
             <div className="hero-preview-valores">
-              <div>
+              <div className="hero-preview-item">
                 <span className="hero-preview-rotulo">Saldo livre</span>
-                <strong className="hero-preview-valor">—</strong>
+                <strong className="hero-preview-valor indisponivel">—</strong>
               </div>
-              <div>
+              <div className="hero-preview-item">
                 <span className="hero-preview-rotulo">Metas</span>
-                <strong className="hero-preview-valor">—</strong>
+                <strong className="hero-preview-valor indisponivel">—</strong>
               </div>
             </div>
             <div className="hero-preview-barra">

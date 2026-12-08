@@ -81,6 +81,19 @@ h2,
 h3 {
   letter-spacing: -0.01em;
   line-height: 1.25;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 1.8rem;
+}
+
+h2 {
+  font-size: 1.35rem;
+}
+
+h3 {
+  font-size: 1.1rem;
 }
 
 /* ==========================================================
