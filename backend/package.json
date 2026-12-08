@@ -1,11 +1,13 @@
-{
-  "name": "finora-api",
+﻿{
+  "name": "planpay-api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "migrate": "node-pg-migrate -f migrate-config.js up",
+    "migrate:down": "node-pg-migrate -f migrate-config.js down"
   },
   "dependencies": {
     "amazon-buddy": "^2.2.45",
@@ -13,9 +15,14 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
     "jsonwebtoken": "^9.0.2",
+    "node-pg-migrate": "^9.0.1",
     "openai": "^4.77.0",
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "pino": "^10.4.0",
+    "pino-pretty": "^13.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.7"

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { pegarUsuario, limparSessao } from '../utils/autenticacao'
+import { pegarUsuario, pegarRefresh, limparSessao } from '../utils/autenticacao'
 import '../styles/layout.css'
 
 /**
@@ -13,14 +13,24 @@ export default function BarraSuperior() {
     ? usuario.nome.split(' ').map((parte) => parte[0]).join('').slice(0, 2)
     : ''
 
+  // Segurança: avisa o servidor (revoga o refresh token) e depois limpa o navegador.
   function sairDaConta() {
+    const tokenRefresh = pegarRefresh()
+    if (tokenRefresh) {
+      // Best-effort: mesmo se falhar, a sessão local é limpa
+      fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000/api'}/usuarios/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tokenRefresh }),
+      }).catch(() => {})
+    }
     limparSessao()
     navigate('/')
   }
 
   return (
     <header className="topo-app">
-      <span className="topo-titulo">Finora · Controle financeiro</span>
+      <span className="topo-titulo">Planpay · Controle financeiro</span>
 
       <div className="perfil-rapido">
         <Link to="/perfil" className="perfil-rapido-info">

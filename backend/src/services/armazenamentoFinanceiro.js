@@ -46,6 +46,21 @@ export function removerMeta(usuarioId, id) {
   salvar(todos)
   return true
 }
+
+// Exclui todos os dados financeiros e metas de um usuário (LGPD).
+export function excluirTudo(usuarioId) {
+  const todos = carregar()
+  const chaves = [String(usuarioId), `metas_${usuarioId}`]
+  let removeu = false
+  for (const chave of chaves) {
+    if (chave in todos) {
+      delete todos[chave]
+      removeu = true
+    }
+  }
+  if (removeu) salvar(todos)
+  return removeu
+}
 export function erroDeConexao(erro) {
   return ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'ECONNRESET'].includes(erro.code) ||
     ['28P01', '3D000', '42P01', '42704', '57P03'].includes(erro.code) ||

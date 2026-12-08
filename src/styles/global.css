@@ -17,10 +17,10 @@
   --surface-2: #1d1d20;
   --border: #2a2a2e;
 
-  /* Texto */
+  /* Texto — níveis ajustados para contraste legível (WCAG AA) sobre o fundo escuro */
   --text: #f4f4f5;
-  --text-soft: #b0b0b6;
-  --text-muted: #75757c;
+  --text-soft: #c3c3c9;
+  --text-muted: #8f8f97;
 
   /* Marca (vermelho sóbrio) */
   --primary: #d92d3f;
@@ -184,4 +184,29 @@ h3 {
   border: 1px solid var(--border);
 }
 
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #7c5cff; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #a78bff; outline-offset: 2px; }
+
+/* Link "pular para o conteúdo": só aparece ao navegar por teclado */
+.pular-conteudo {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.pular-conteudo:focus-visible {
+  left: 8px;
+}
+
+/* Respeita quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

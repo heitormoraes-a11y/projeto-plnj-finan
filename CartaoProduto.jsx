@@ -42,7 +42,7 @@ export default function Produtos() {
         <button className="btn btn-primary" type="submit" disabled={carregando}>{carregando ? 'Pesquisando...' : 'Pesquisar'}</button>
       </form>
 
-      <p className="produto-analisado-info">Fonte: API do Mercado Livre. O Finora não cria avaliações ou notas próprias.</p>
+      <p className="produto-analisado-info">Fonte: API do Mercado Livre. O PlanPay não cria avaliações ou notas próprias.</p>
       {erro && <div className="card estado-vazio"><p>{erro}</p></div>}
       {carregando && <div className="card estado-vazio"><p>Buscando produtos...</p></div>}
       {!carregando && pesquisou && produtos.length === 0 && !erro && <div className="card estado-vazio"><p>Nenhum produto encontrado.</p></div>}

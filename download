@@ -1,4 +1,4 @@
-# Finora — controle financeiro e pesquisa de produtos
+# PlanPay — controle financeiro e pesquisa de produtos
 
 Projeto em desenvolvimento com React + Vite no frontend, Node.js + Express no backend e PostgreSQL no banco de dados.
 
@@ -11,7 +11,7 @@ Projeto em desenvolvimento com React + Vite no frontend, Node.js + Express no ba
 - Integração opcional com OpenAI para explicar uma análise usando somente os valores fornecidos.
 - Tela de cadastro e login conectadas à API.
 - Tela de produtos conectada à busca real do Mercado Livre.
-- Nenhuma avaliação, nota ou comentário de cliente é criado pelo Finora.
+- Nenhuma avaliação, nota ou comentário de cliente é criado pelo PlanPay.
 
 ## Requisitos
 
@@ -24,8 +24,8 @@ Projeto em desenvolvimento com React + Vite no frontend, Node.js + Express no ba
 1. Abra o pgAdmin e conecte seu servidor PostgreSQL local.
 2. Clique com o botão direito em **Databases**.
 3. Escolha **Create > Database**.
-4. Nome: `finora` e salve.
-5. Clique no banco `finora` e abra **Tools > Query Tool**.
+4. Nome: `planpay` e salve.
+5. Clique no banco `planpay` e abra **Tools > Query Tool**.
 6. Abra o arquivo `backend/sql/01_criar_banco.sql`, copie todo o conteúdo, cole no Query Tool e execute no botão ▶.
 
 ## 2. Configurar o backend

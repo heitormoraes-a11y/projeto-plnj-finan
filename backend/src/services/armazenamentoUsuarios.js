@@ -46,6 +46,19 @@ export function criar({ nome, email, senhaHash }) {
   return { id: novo.id, nome: novo.nome, email: novo.email }
 }
 
+// Exclui o usuário e todos os dados vinculados (direito de eliminação da LGPD).
+// Retorna os dados removidos ou null se não existir.
+export function excluir(id, email) {
+  const lista = carregar()
+  const indice = lista.findIndex(
+    (u) => u.id === id || String(u.email).trim().toLowerCase() === String(email).trim().toLowerCase(),
+  )
+  if (indice === -1) return null
+  const [removido] = lista.splice(indice, 1)
+  salvar(lista)
+  return { id: removido.id, email: removido.email }
+}
+
 export function atualizarSenha(email, senhaHash) {
   const lista = carregar()
   const chave = String(email).trim().toLowerCase()

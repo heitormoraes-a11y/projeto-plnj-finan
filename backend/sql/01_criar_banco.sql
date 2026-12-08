@@ -1,5 +1,5 @@
--- Execute este arquivo conectado ao banco finora no pgAdmin.
--- Primeiro crie um banco chamado finora em Databases > Create > Database.
+-- Execute este arquivo conectado ao banco planpay no pgAdmin.
+-- Primeiro crie um banco chamado planpay em Databases > Create > Database.
 
 CREATE TABLE IF NOT EXISTS usuarios (
   id SERIAL PRIMARY KEY,

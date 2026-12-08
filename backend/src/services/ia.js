@@ -4,7 +4,7 @@ export async function explicarAnalise(dados) {
   if (!process.env.OPENAI_API_KEY) {
     return {
       disponivel: false,
-      explicacao: 'A análise numérica foi calculada pelo Finora. Configure OPENAI_API_KEY no backend/.env para habilitar a explicação por IA.',
+      explicacao: 'A análise numérica foi calculada pelo planpay. Configure OPENAI_API_KEY no backend/.env para habilitar a explicação por IA.',
     }
   }
 

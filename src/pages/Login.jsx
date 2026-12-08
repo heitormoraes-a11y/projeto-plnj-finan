@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CampoFormulario from '../components/CampoFormulario'
 import { requisicao } from '../services/api'
+import { salvarSessao } from '../utils/autenticacao'
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
 import '../styles/paginas.css'
 
@@ -22,8 +23,7 @@ export default function Login() {
     setCarregando(true)
     try {
       const dados = await requisicao('/usuarios/login', { method: 'POST', body: JSON.stringify(formulario) })
-      localStorage.setItem('finora_token', dados.token)
-      localStorage.setItem('finora_usuario', JSON.stringify(dados.usuario))
+      salvarSessao(dados, dados.usuario)
       navigate('/dashboard')
     } catch (erroLogin) {
       setErro(erroLogin.message)
@@ -34,7 +34,7 @@ export default function Login() {
 
   return (
     <div className="tela-auth">
-      <section className="auth-lateral"><div><h2>{t('bemVindo')}</h2><p>{t('resumoMes')}</p></div><span className="auth-lateral-rodape">Finora © {new Date().getFullYear()}</span></section>
+      <section className="auth-lateral"><div><h2>{t('bemVindo')}</h2><p>{t('resumoMes')}</p></div><span className="auth-lateral-rodape">Planpay © {new Date().getFullYear()}</span></section>
       <section className="auth-formulario-area">
         <form className="auth-card" onSubmit={enviarFormulario}>
           <div className="auth-cabecalho"><h1>{t('entrarConta')}</h1><p>{t('informeDados')}</p></div>

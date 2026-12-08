@@ -175,8 +175,30 @@
 .home-rodape {
   border-top: 1px solid var(--border);
   padding: 20px 0;
-  color: var(--text-muted);
+  color: var(--text-soft);
   font-size: 0.8rem;
+}
+
+.home-rodape .container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-rodape-links {
+  display: flex;
+  gap: 18px;
+}
+
+.home-rodape-links a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.home-rodape-aviso {
+  max-width: 560px;
+  font-size: 0.72rem;
+  color: var(--text-soft);
 }
 
 /* ---------- Login e cadastro ---------- */
@@ -655,6 +677,128 @@
   accent-color: var(--primary);
   cursor: pointer;
   flex-shrink: 0;
+}
+
+/* ---------- Consentimento no cadastro ---------- */
+.auth-consentimento {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.auth-consentimento input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.auth-consentimento a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ---------- Páginas legais (política e termos) ---------- */
+.pagina-legal {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+
+.pagina-legal h1 {
+  font-size: 1.8rem;
+  margin-bottom: 6px;
+}
+
+.pagina-legal-atualizada {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  margin-bottom: 28px;
+}
+
+.pagina-legal section {
+  margin-bottom: 26px;
+}
+
+.pagina-legal h2 {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+
+.pagina-legal p,
+.pagina-legal li {
+  font-size: 0.92rem;
+  color: var(--text-soft);
+  margin-bottom: 8px;
+}
+
+.pagina-legal ul {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pagina-legal a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.pagina-legal-voltar {
+  margin-bottom: 18px;
+}
+
+/* ---------- Banner de aviso de armazenamento local ---------- */
+.aviso-armazenamento {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.aviso-armazenamento p {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  max-width: 640px;
+}
+
+.aviso-armazenamento a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.aviso-armazenamento-acoes {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ---------- Botão de ação destrutiva ---------- */
+.btn-perigo {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-perigo.btn-primary {
+  background: var(--danger);
+  color: #fff;
 }
 
 .conta-acoes {

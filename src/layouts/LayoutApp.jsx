@@ -9,11 +9,12 @@ import BarraSuperior from '../components/BarraSuperior'
 export default function LayoutApp() {
   return (
     <div className="layout-app">
+      <a href="#conteudo-principal" className="pular-conteudo">Pular para o conteúdo</a>
       <Sidebar />
 
       <div className="conteudo-app">
         <BarraSuperior />
-        <main className="pagina">
+        <main className="pagina" id="conteudo-principal">
           <Outlet />
         </main>
       </div>

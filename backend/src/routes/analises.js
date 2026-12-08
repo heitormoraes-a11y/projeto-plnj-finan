@@ -1,17 +1,22 @@
+// =============================================================
+// CONTEXTO PARA IA/DEV:
+// - Todas as rotas exigem verificarToken e gravam/listam SEMPRE com
+//   usuario_id = req.usuario.id (do JWT), nunca id do body.
+// - Body validado/sanitizado por zod (seguranca/validacao.js).
+// - Queries parametrizadas ($1..$8) — sem concatenação de string.
+// =============================================================
 import { Router } from 'express'
 import { banco } from '../config/database.js'
 import { verificarToken } from '../middleware/verificarToken.js'
 import { explicarAnalise } from '../services/ia.js'
+import { schemaAnalise, validar } from '../seguranca/validacao.js'
+import { logErro } from '../seguranca/logger.js'
 
 const router = Router()
 router.use(verificarToken)
 
-router.post('/', async (req, res) => {
+router.post('/', validar(schemaAnalise), async (req, res) => {
   const { preco, rendaMensal, gastosMensais, dinheiroGuardado, produto = null } = req.body
-  const numeros = [preco, rendaMensal, gastosMensais, dinheiroGuardado]
-  if (numeros.some((valor) => valor === undefined || !Number.isFinite(Number(valor)) || Number(valor) < 0)) {
-    return res.status(400).json({ erro: 'Informe preço, renda, gastos e dinheiro guardado com valores válidos.' })
-  }
 
   const disponivelMensal = Math.max(0, Number(rendaMensal) - Number(gastosMensais))
   const disponivelTotal = disponivelMensal + Number(dinheiroGuardado)
@@ -46,8 +51,8 @@ router.post('/', async (req, res) => {
          ON CONFLICT (id_externo) DO UPDATE SET nome = EXCLUDED.nome, preco = EXCLUDED.preco,
          imagem_url = EXCLUDED.imagem_url, url_produto = EXCLUDED.url_produto,
          atualizado_em = CURRENT_TIMESTAMP RETURNING id`,
-        [String(produto.idExterno), produto.nome, produto.loja || null, produto.preco ?? null,
-         produto.imagem || null, produto.url || null, produto.origem || 'catalogo_demonstracao', produto.categoria || null]
+        [produto.idExterno, produto.nome, produto.loja ?? null, produto.preco ?? null,
+         produto.imagem ?? null, produto.url ?? null, produto.origem ?? 'catalogo_demonstracao', produto.categoria ?? null]
       )
       produtoIdBanco = salvoProduto.rows[0].id
     }
@@ -68,7 +73,7 @@ router.post('/', async (req, res) => {
       explicacao,
     })
   } catch (erro) {
-    console.error(erro)
+    logErro('analises-post', erro)
     return res.status(500).json({ erro: 'Não foi possível concluir a análise.' })
   }
 })
@@ -78,7 +83,7 @@ router.get('/', async (req, res) => {
     const resultado = await banco.query('SELECT id, produto_id, preco_considerado, resultado, criado_em FROM analises WHERE usuario_id = $1 ORDER BY criado_em DESC', [req.usuario.id])
     return res.json(resultado.rows)
   } catch (erro) {
-    console.error(erro)
+    logErro('analises-get', erro)
     return res.status(500).json({ erro: 'Não foi possível carregar o histórico.' })
   }
 })

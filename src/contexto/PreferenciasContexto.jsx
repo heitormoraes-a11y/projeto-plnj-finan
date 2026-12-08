@@ -38,7 +38,7 @@ const PADRAO = { idioma: 'pt-BR', moeda: 'BRL' }
 export function PreferenciasProvider({ children }) {
   const [preferencias, setPreferencias] = useState(() => {
     try {
-      const salvo = localStorage.getItem('finora_preferencias')
+      const salvo = localStorage.getItem('planpay_preferencias')
       return salvo ? JSON.parse(salvo) : PADRAO
     } catch {
       return PADRAO

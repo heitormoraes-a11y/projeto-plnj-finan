@@ -5,5 +5,12 @@
     "email": "heitor_moraes@estudante.sesisenai.org.br",
     "senha_hash": "$2a$10$g.OJWKS2PUHH3mMnqFUMoudYjo6y0X/AeBYb9vmqSFOn49BRRz3cu",
     "criado_em": "2026-12-07T18:27:25.939Z"
+  },
+  {
+    "id": 2,
+    "nome": "Heitor Moraes",
+    "email": "heitor@teste.com",
+    "senha_hash": "$2a$10$gnxMqV6N8HHtxvq5PFp1be5Omxp/.jFzt1vAjACH9zz49WPHPU6AC",
+    "criado_em": "2026-12-08T17:04:09.398Z"
   }
 ]

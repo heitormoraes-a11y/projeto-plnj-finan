@@ -23,6 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment files
+# Environment files (segredos — JAMAIS commitar)
 .env
 backend/.env
+*.pem
+
+# Dados locais do fallback (dados pessoais de usuários de teste)
+backend/data/

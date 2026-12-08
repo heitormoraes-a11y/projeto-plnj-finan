@@ -74,7 +74,7 @@ export default function Home() {
           <div className="hero-preview">
             <div className="hero-preview-topo">
               <span className="hero-preview-ponto" />
-              Painel Finora
+              Painel Planpay
             </div>
             <div className="hero-preview-valores">
               <div>
@@ -109,7 +109,18 @@ export default function Home() {
 
       <footer className="home-rodape">
         <div className="container">
-          <span>© {new Date().getFullYear()} Finora · Projeto acadêmico</span>
+          <span>
+            © {new Date().getFullYear()} Planpay · Projeto acadêmico mantido por Heitor Moraes ·{' '}
+            <a href="mailto:contato@planpay.app">contato@planpay.app</a>
+          </span>
+          <nav className="home-rodape-links" aria-label="Links legais">
+            <Link to="/politica-privacidade">Política de Privacidade</Link>
+            <Link to="/termos-de-servico">Termos de Serviço</Link>
+          </nav>
+          <span className="home-rodape-aviso">
+            O Planpay não é consultoria financeira profissional. A análise de compra é uma
+            estimativa baseada nos números que você informa.
+          </span>
         </div>
       </footer>
     </div>

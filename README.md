@@ -1,4 +1,4 @@
-# Finora
+# planpay
 
 Aplicação de análise de compras e organização financeira pessoal.
 Frontend em **React + Vite**, backend em **Node.js + Express**, banco **PostgreSQL**.
@@ -15,8 +15,8 @@ docs/       → notas de continuação do projeto
 
 ### 1. Banco de dados (pgAdmin)
 
-1. No pgAdmin, crie um banco chamado `finora` (Databases > Create > Database).
-2. Abra o Query Tool conectado ao banco `finora` e execute o script `backend/sql/01_criar_banco.sql`.
+1. No pgAdmin, crie um banco chamado `planpay` (Databases > Create > Database).
+2. Abra o Query Tool conectado ao banco `planpay` e execute o script `backend/sql/01_criar_banco.sql`.
 
 ### 2. Backend
 

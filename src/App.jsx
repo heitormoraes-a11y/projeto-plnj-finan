@@ -11,6 +11,8 @@ import Dashboard from './pages/Dashboard'
 import Produtos from './pages/Produtos'
 import AnaliseCompra from './pages/AnaliseCompra'
 import Perfil from './pages/Perfil'
+import PoliticaPrivacidade from './pages/PoliticaPrivacidade'
+import TermosServico from './pages/TermosServico'
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
         <Route path="/entrar" element={<Login />} />
         <Route path="/recuperar-senha" element={<RecuperarSenha />} />
         <Route path="/cadastro" element={<Cadastro />} />
+        <Route path="/politica-privacidade" element={<PoliticaPrivacidade />} />
+        <Route path="/termos-de-servico" element={<TermosServico />} />
       </Route>
 
       <Route element={<RotasProtegidas />}>

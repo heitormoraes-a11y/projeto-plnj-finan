@@ -80,7 +80,7 @@ export default function RecuperarSenha() {
           <h2>{t('recuperarTitulo')}</h2>
           <p>{t('recuperarDesc')}</p>
         </div>
-        <span className="auth-lateral-rodape">Finora © {new Date().getFullYear()}</span>
+        <span className="auth-lateral-rodape">Planpay © {new Date().getFullYear()}</span>
       </section>
 
       <section className="auth-formulario-area">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { pegarUsuario, limparSessao } from '../utils/autenticacao'
+import { pegarUsuario, pegarRefresh, limparSessao } from '../utils/autenticacao'
 import { requisicao } from '../services/api'
 import { usarMoeda } from '../utils/formatadores'
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
@@ -16,6 +16,7 @@ export default function Perfil() {
   const [usuario, setUsuario] = useState(pegarUsuario())
   const [financeiro, setFinanceiro] = useState(null)
   const [erro, setErro] = useState('')
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
 
   useEffect(() => {
     // Puxa o perfil atualizado (e valida se o token ainda vale)
@@ -28,9 +29,31 @@ export default function Perfil() {
       .catch(() => {})
   }, [])
 
+  // Segurança: revoga o refresh no servidor antes de limpar o navegador.
   function sairDaConta() {
+    const tokenRefresh = pegarRefresh()
+    if (tokenRefresh) {
+      fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000/api'}/usuarios/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tokenRefresh }),
+      }).catch(() => {})
+    }
     limparSessao()
     navigate('/')
+  }
+
+  // LGPD: exclusão permanente da conta e de todos os dados vinculados.
+  async function excluirConta() {
+    setErro('')
+    try {
+      await requisicao('/usuarios/conta', { method: 'DELETE' })
+      limparSessao()
+      navigate('/politica-privacidade')
+    } catch (erroExclusao) {
+      setErro(erroExclusao.message)
+      setConfirmandoExclusao(false)
+    }
   }
 
   if (erro) return <div className="card estado-vazio"><p>{erro}</p></div>
@@ -90,6 +113,30 @@ export default function Perfil() {
           <button type="button" className="btn btn-outline btn-full" onClick={sairDaConta}>
             {t('sairDaConta')}
           </button>
+
+          {/* LGPD: direito de eliminação dos dados */}
+          <div className="conta-acoes">
+            {!confirmandoExclusao ? (
+              <button type="button" className="btn btn-outline btn-full btn-perigo" onClick={() => setConfirmandoExclusao(true)}>
+                Excluir minha conta e meus dados
+              </button>
+            ) : (
+              <>
+                <p className="texto-suave">
+                  Isso exclui permanentemente sua conta e todos os dados vinculados (renda, gastos,
+                  metas e análises). Não dá para desfazer. Confirmar?
+                </p>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" className="btn btn-primary btn-full btn-perigo" onClick={excluirConta}>
+                    Sim, excluir tudo
+                  </button>
+                  <button type="button" className="btn btn-outline btn-full" onClick={() => setConfirmandoExclusao(false)}>
+                    Cancelar
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </section>
       </div>
     </div>
