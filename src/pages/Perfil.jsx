@@ -52,7 +52,7 @@ export default function Perfil() {
       salvarSessao({
         tokenAcesso: pegarToken(),
       }, atualizado)
-      setMensagemPerfil('Perfil atualizado com sucesso.')
+      setMensagemPerfil(t('perfilSalvo'))
     } catch (erroPerfil) {
       setErro(erroPerfil.message)
     } finally {
@@ -92,14 +92,14 @@ export default function Perfil() {
     : ''
 
   return (
-    <div>
+    <div className="perfil-pagina">
       <div className="page-header">
         <h1>{t('perfilTitulo')}</h1>
         <p>{t('perfilDesc')}</p>
       </div>
 
-      <div className="grid-2">
-        <section className="card">
+      <div className="grid-2 perfil-grade">
+        <section className="card vidro-superficie perfil-dados">
           <div className="card-titulo">
             <h2>{t('infosUsuario')}</h2>
           </div>
@@ -116,18 +116,18 @@ export default function Perfil() {
             </div>
           </div>
 
-          <form onSubmit={salvarPerfil} style={{ margin: '16px 0' }}>
-            <label className="campo-formulario">
-              <span>Nome</span>
+          <form onSubmit={salvarPerfil} className="perfil-formulario">
+            <label className="campo perfil-campo">
+              <span>{t('nomePerfil')}</span>
               <input className="campo-input" value={nome} onChange={(evento) => setNome(evento.target.value)} maxLength={120} />
             </label>
-            <label className="campo-formulario" style={{ marginTop: 10 }}>
-              <span>E-mail</span>
+            <label className="campo perfil-campo">
+              <span>{t('email')}</span>
               <input className="campo-input" type="email" value={email} onChange={(evento) => setEmail(evento.target.value)} maxLength={180} />
             </label>
             {mensagemPerfil && <p className="texto-suave" role="status">{mensagemPerfil}</p>}
-            <button type="submit" className="btn btn-primary btn-full" disabled={salvandoPerfil}>
-              {salvandoPerfil ? 'Salvando...' : 'Salvar perfil'}
+            <button type="submit" className="btn btn-primary" disabled={salvandoPerfil}>
+              {salvandoPerfil ? t('salvando') : t('salvarPerfil')}
             </button>
           </form>
 
@@ -148,12 +148,12 @@ export default function Perfil() {
           </Link>
         </section>
 
-        <section className="card">
+        <section className="card vidro-superficie perfil-conta">
           <div className="card-titulo">
-            <h2>Conta</h2>
+            <h2>{t('conta')}</h2>
           </div>
           <p className="texto-suave">
-            Ao sair, o token desta sessão é removido do navegador. Será preciso entrar novamente.
+            {t('descricaoSair')}
           </p>
           <button type="button" className="btn btn-outline btn-full" onClick={sairDaConta}>
             {t('sairDaConta')}
@@ -162,21 +162,18 @@ export default function Perfil() {
           {/* LGPD: direito de eliminação dos dados */}
           <div className="conta-acoes">
             {!confirmandoExclusao ? (
-              <button type="button" className="btn btn-outline btn-full btn-perigo" onClick={() => setConfirmandoExclusao(true)}>
-                Excluir minha conta e meus dados
+              <button type="button" className="btn btn-outline btn-full perfil-excluir" onClick={() => setConfirmandoExclusao(true)}>
+                {t('excluirConta')}
               </button>
             ) : (
               <>
-                <p className="texto-suave">
-                  Isso exclui permanentemente sua conta e todos os dados vinculados (renda, gastos,
-                  metas e análises). Não dá para desfazer. Confirmar?
-                </p>
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <button type="button" className="btn btn-primary btn-full btn-perigo" onClick={excluirConta}>
-                    Sim, excluir tudo
+                <p className="texto-suave">{t('confirmacaoExcluirConta')}</p>
+                <div className="perfil-confirmar-acoes">
+                  <button type="button" className="btn btn-outline btn-full perfil-excluir" onClick={excluirConta}>
+                    {t('confirmarExclusao')}
                   </button>
                   <button type="button" className="btn btn-outline btn-full" onClick={() => setConfirmandoExclusao(false)}>
-                    Cancelar
+                    {t('cancelar')}
                   </button>
                 </div>
               </>

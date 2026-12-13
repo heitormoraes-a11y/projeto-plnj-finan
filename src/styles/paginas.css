@@ -1587,3 +1587,592 @@
     max-width: 48%;
   }
 }
+
+/* ---------- Dashboard, produtos e perfil: Liquid Glass monocromático ---------- */
+.layout-app.tema-liquid {
+  --primary: #e5e5e7;
+  --primary-2: #fff;
+  --primary-soft: rgba(255, 255, 255, 0.1);
+  --success: #e1e1e3;
+  --warning: #c9c9cd;
+  --danger: #eee;
+  --success-soft: rgba(255, 255, 255, 0.08);
+  --warning-soft: rgba(255, 255, 255, 0.06);
+  --danger-soft: rgba(255, 255, 255, 0.08);
+  --bg: #050505;
+  --bg-soft: #090909;
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-2: rgba(0, 0, 0, 0.3);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #f2f2f3;
+  --text-soft: #c1c1c6;
+  --text-muted: #929298;
+  background: #050505;
+  color: #f2f2f3;
+}
+
+.tema-liquid .conteudo-app {
+  background:
+    radial-gradient(ellipse at 82% 0%, rgba(255, 255, 255, 0.035), transparent 34rem),
+    #050505;
+}
+
+.tema-liquid .pagina {
+  background: transparent;
+}
+
+.tema-liquid .topo-app {
+  border-color: rgba(255, 255, 255, 0.09);
+  background: rgba(5, 5, 5, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.tema-liquid .sidebar {
+  border-color: rgba(255, 255, 255, 0.09);
+  background: rgba(8, 8, 8, 0.96);
+}
+
+.tema-liquid .sidebar-link {
+  color: #aaaab0;
+}
+
+.tema-liquid .sidebar-link:hover,
+.tema-liquid .sidebar-link.ativo {
+  background: rgba(255, 255, 255, 0.075);
+  color: #fff;
+}
+
+.tema-liquid .sidebar-link.ativo {
+  box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.8);
+}
+
+.tema-liquid .sidebar-link.ativo .sidebar-icone {
+  color: #fff;
+}
+
+.tema-liquid .sidebar-icone {
+  filter: grayscale(1);
+}
+
+.tema-liquid .sidebar-preferencias,
+.tema-liquid .preferencia-seletor select {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.tema-liquid .avatar {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #e5e5e7;
+  color: #141414;
+}
+
+.tema-liquid .page-header h1 {
+  color: #f4f4f5;
+  font-size: clamp(1.65rem, 3vw, 2.1rem);
+  font-weight: 580;
+  letter-spacing: -0.045em;
+}
+
+.tema-liquid .page-header p,
+.tema-liquid .texto-suave {
+  color: #a4a4aa;
+}
+
+.tema-liquid .card,
+.tema-liquid .vidro-superficie,
+.tema-liquid .cartao-resumo,
+.tema-liquid .cartao-produto {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012) 62%),
+    rgba(13, 13, 13, 0.76);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.tema-liquid .cartao-resumo {
+  gap: 8px;
+  padding: 20px;
+}
+
+.tema-liquid .cartao-resumo.destaque {
+  border-color: rgba(255, 255, 255, 0.24);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 70%),
+    rgba(17, 17, 17, 0.85);
+}
+
+.tema-liquid .cartao-resumo-titulo,
+.tema-liquid .cartao-resumo-descricao {
+  color: #a7a7ad;
+}
+
+.tema-liquid .cartao-resumo-valor {
+  color: #f5f5f6;
+  letter-spacing: -0.04em;
+}
+
+.tema-liquid .cartao-resumo.destaque .cartao-resumo-valor {
+  font-size: 1.65rem;
+}
+
+.tema-liquid .card-titulo h2 {
+  color: #eeeef0;
+  font-size: 1.03rem;
+  font-weight: 570;
+}
+
+.tema-liquid .card-titulo span {
+  color: #99999f;
+}
+
+.tema-liquid .card-titulo a,
+.tema-liquid .card-titulo a:hover {
+  color: #e5e5e7;
+}
+
+.tema-liquid .barra-trilha {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.tema-liquid .barra-preenchimento,
+.tema-liquid .barra-preenchimento.sucesso,
+.tema-liquid .barra-preenchimento.alerta,
+.tema-liquid .barra-preenchimento.perigo {
+  background: linear-gradient(90deg, #77777c, #e1e1e3);
+}
+
+.tema-liquid .resumo-lista,
+.tema-liquid .resultado-lista {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.tema-liquid .resumo-lista li,
+.tema-liquid .resultado-lista li {
+  color: #b7b7bd;
+}
+
+.tema-liquid .resumo-lista strong,
+.tema-liquid .resultado-lista strong {
+  color: #f0f0f1;
+}
+
+.tema-liquid .campo-label,
+.tema-liquid .perfil-formulario > .campo > span {
+  color: #c6c6ca;
+}
+
+.tema-liquid .campo-input,
+.tema-liquid .preferencia-seletor select {
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #f2f2f3;
+}
+
+.tema-liquid .campo-input:focus,
+.tema-liquid :is(button, a, input, select, textarea):focus-visible {
+  border-color: rgba(255, 255, 255, 0.5);
+  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.tema-liquid .campo-input::placeholder {
+  color: #77777d;
+}
+
+.tema-liquid .btn-primary {
+  border: 1px solid #e8e8ea;
+  background: #e8e8ea;
+  color: #111;
+}
+
+.tema-liquid .btn-primary:hover:not(:disabled) {
+  border-color: #fff;
+  background: #fff;
+  color: #080808;
+}
+
+.tema-liquid .btn-outline {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.035);
+  color: #dedee1;
+}
+
+.tema-liquid .btn-outline:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.tema-liquid .estado-vazio {
+  color: #c1c1c6;
+}
+
+.tema-liquid .dashboard,
+.produtos-pagina,
+.perfil-pagina {
+  animation: vidro-aparecer 420ms ease-out both;
+}
+
+.tema-dashboard .dashboard-saudacao {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.tema-dashboard .dashboard-indicadores {
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.tema-dashboard .dashboard-conteudo {
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tema-dashboard .dashboard-resumo,
+.tema-dashboard .dashboard-metas,
+.tema-dashboard .dashboard-indicadores-card {
+  padding: 22px;
+}
+
+.tema-dashboard .dashboard-indicadores-card .grid-indicadores {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin: 0;
+}
+
+.tema-dashboard .form-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.tema-dashboard .form-meta .form-grade {
+  gap: 12px;
+}
+
+.tema-dashboard .form-meta [role='alert'] {
+  color: #dedee1;
+  font-size: 0.84rem;
+}
+
+.produtos-pagina {
+  max-width: 1240px;
+}
+
+.produtos-pagina .page-header,
+.perfil-pagina .page-header {
+  margin-bottom: 22px;
+}
+
+.produtos-pesquisa {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 18px;
+}
+
+.tema-produtos .pesquisa {
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.tema-produtos .pesquisa .campo-input {
+  min-height: 48px;
+  margin: 0;
+}
+
+.tema-produtos .pesquisa .btn {
+  min-height: 48px;
+  flex: 0 0 auto;
+}
+
+.produtos-origem {
+  margin: 0 2px 14px;
+  color: #a9a9af;
+  line-height: 1.55;
+}
+
+.produtos-grade {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.tema-produtos .produto-vidro {
+  overflow: hidden;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.tema-produtos .produto-vidro:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.23);
+}
+
+.tema-produtos .cartao-produto-imagem {
+  display: grid;
+  min-height: 190px;
+  place-items: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.tema-produtos .cartao-produto-imagem img {
+  height: 150px;
+  object-fit: contain;
+}
+
+.tema-produtos .cartao-produto-imagem > span:not(.cartao-produto-categoria) {
+  color: #555;
+  font-size: 0.82rem;
+}
+
+.tema-produtos .cartao-produto-categoria {
+  border-color: rgba(20, 20, 20, 0.12);
+  background: rgba(250, 250, 250, 0.92);
+  color: #333;
+}
+
+.tema-produtos .cartao-produto-conteudo {
+  gap: 8px;
+  padding: 16px;
+}
+
+.tema-produtos .cartao-produto-conteudo h3 {
+  min-height: 2.6em;
+  color: #f0f0f1;
+  font-weight: 560;
+}
+
+.tema-produtos .cartao-produto-loja {
+  color: #a0a0a6;
+}
+
+.tema-produtos .cartao-produto-preco {
+  color: #f6f6f7;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+.tema-produtos .produto-disponibilidade,
+.tema-produtos .produto-aviso {
+  color: #b8b8bd;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.tema-produtos .produto-aviso {
+  color: #d0d0d3;
+}
+
+.tema-produtos .cartao-produto-rodape {
+  flex-wrap: wrap;
+  padding-top: 12px;
+}
+
+.tema-produtos .cartao-produto-rodape .btn {
+  justify-content: center;
+}
+
+.produtos-estado {
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  color: #c4c4c9;
+}
+
+.produtos-estado p {
+  margin: 0;
+}
+
+.perfil-grade {
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  align-items: start;
+  gap: 16px;
+  max-width: 1000px;
+}
+
+.perfil-dados,
+.perfil-conta {
+  padding: 22px;
+}
+
+.perfil-cabecalho {
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.perfil-cabecalho h3 {
+  margin-bottom: 4px;
+  color: #f1f1f2;
+  font-size: 1.02rem;
+  font-weight: 570;
+}
+
+.perfil-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.perfil-formulario .campo-input {
+  min-height: 46px;
+}
+
+.perfil-formulario .btn {
+  align-self: flex-start;
+  min-width: 150px;
+}
+
+.perfil-dados .resultado-lista {
+  margin-bottom: 18px;
+}
+
+.perfil-dados .resultado-lista li {
+  align-items: flex-start;
+}
+
+.perfil-dados .resultado-lista strong {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.perfil-dados > .btn-full {
+  margin-top: 4px;
+}
+
+.perfil-conta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.perfil-conta .card-titulo {
+  margin-bottom: 0;
+}
+
+.perfil-conta > .texto-suave,
+.conta-acoes > .texto-suave {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.conta-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.perfil-confirmar-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tema-perfil .perfil-excluir {
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #d3d3d7;
+}
+
+.tema-perfil .perfil-excluir:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.075);
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .tema-dashboard .dashboard-conteudo,
+  .perfil-grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .tema-liquid .pagina {
+    padding: 20px 14px;
+  }
+
+  .tema-dashboard .dashboard-saudacao {
+    align-items: stretch;
+  }
+
+  .tema-dashboard .dashboard-saudacao > .btn {
+    align-self: flex-start;
+  }
+
+  .tema-dashboard .dashboard-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tema-liquid .cartao-resumo {
+    padding: 16px;
+  }
+
+  .tema-liquid .cartao-resumo-valor,
+  .tema-liquid .cartao-resumo.destaque .cartao-resumo-valor {
+    font-size: 1.28rem;
+    overflow-wrap: anywhere;
+  }
+
+  .tema-dashboard .dashboard-resumo,
+  .tema-dashboard .dashboard-metas,
+  .tema-dashboard .dashboard-indicadores-card,
+  .perfil-dados,
+  .perfil-conta {
+    padding: 18px;
+  }
+
+  .tema-dashboard .dashboard-indicadores-card .grid-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tema-dashboard .form-meta .form-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .tema-produtos .pesquisa {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tema-produtos .pesquisa .btn {
+    width: 100%;
+  }
+
+  .produtos-grade {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+  }
+
+  .tema-produtos .cartao-produto-imagem {
+    min-height: 170px;
+  }
+
+  .tema-produtos .cartao-produto-imagem img {
+    height: 130px;
+  }
+
+  .tema-produtos .cartao-produto-rodape {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tema-produtos .cartao-produto-rodape .btn {
+    width: 100%;
+  }
+
+  .perfil-formulario .btn {
+    width: 100%;
+  }
+
+  .perfil-cabecalho {
+    align-items: flex-start;
+  }
+}

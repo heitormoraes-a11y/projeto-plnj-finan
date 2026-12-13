@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import CartaoResumo from '../components/CartaoResumo'
 import BarraProgresso from '../components/BarraProgresso'
 import CampoFormulario from '../components/CampoFormulario'
-import { pegarUsuario } from '../utils/autenticacao'
 import { requisicao } from '../services/api'
 import { usarMoeda } from '../utils/formatadores'
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
@@ -13,7 +12,6 @@ import '../styles/paginas.css'
  * Painel principal: carrega dados financeiros e metas do usuário logado.
  */
 export default function Dashboard() {
-  const usuario = pegarUsuario()
   const { t } = usarPreferencias()
   const formatar = usarMoeda()
   const [financeiro, setFinanceiro] = useState(null)
@@ -40,7 +38,7 @@ export default function Dashboard() {
       <div className="card estado-vazio">
         <p>{erro}</p>
         <Link to="/configuracao" className="btn btn-outline">
-          Abrir configuração financeira
+          {t('abrirConfiguracao')}
         </Link>
       </div>
     )
@@ -49,7 +47,7 @@ export default function Dashboard() {
   if (!financeiro) {
     return (
       <div className="card estado-vazio">
-        <p>Carregando...</p>
+        <p>{t('carregando')}</p>
       </div>
     )
   }
@@ -68,7 +66,7 @@ export default function Dashboard() {
     <div className="dashboard">
       <div className="page-header dashboard-saudacao">
         <div>
-          <h1>{t('ola')}, {usuario?.nome?.split(' ')[0] || 'usuário'} 👋</h1>
+          <h1>{t('resumoFinanceiro')}</h1>
           <p>{t('resumoMes')}</p>
         </div>
         <Link to="/produtos" className="btn btn-primary">
@@ -78,12 +76,12 @@ export default function Dashboard() {
 
       {semDados && (
         <div className="card estado-vazio">
-          <p>Você ainda não informou seus dados financeiros.</p>
-          <Link to="/configuracao" className="btn btn-primary">Configurar agora</Link>
+          <p>{t('dadosFinanceirosVazios')}</p>
+          <Link to="/configuracao" className="btn btn-primary">{t('configurarAgora')}</Link>
         </div>
       )}
 
-      <section className="grid-indicadores">
+      <section className="grid-indicadores dashboard-indicadores">
         <CartaoResumo titulo={t('sobraLivre')} valor={formatar(saldoLivre)} descricao={t('descSobra')} destaque />
         <CartaoResumo titulo={t('rendaMensal')} valor={formatar(rendaMensal)} descricao={t('descRenda')} />
         <CartaoResumo titulo={t('totalGuardado')} valor={formatar(dinheiroGuardado)} descricao={t('descGuardado')} />
@@ -91,7 +89,7 @@ export default function Dashboard() {
       </section>
 
       <div className="dashboard-conteudo">
-        <section className="card">
+        <section className="card dashboard-resumo">
           <div className="card-titulo">
             <h2>{t('resumoFinanceiro')}</h2>
             <Link to="/configuracao">{t('configuracao')}</Link>
@@ -140,21 +138,21 @@ export default function Dashboard() {
 function SecaoIndicadores({ indicadores, erro, t }) {
   if (!indicadores) {
     return (
-      <section className="card" style={{ marginTop: 16 }}>
+      <section className="card dashboard-indicadores-card">
         <div className="card-titulo">
           <h2>{t('indicadoresTitulo')}</h2>
         </div>
-        <p className="texto-suave">{erro ? `${t('indicadoresErro')} ${erro}` : 'Carregando...'}</p>
+        <p className="texto-suave">{erro ? `${t('indicadoresErro')} ${erro}` : t('carregando')}</p>
       </section>
     )
   }
   return (
-    <section className="card" style={{ marginTop: 16 }}>
+    <section className="card dashboard-indicadores-card">
       <div className="card-titulo">
         <h2>{t('indicadoresTitulo')}</h2>
         <span>{t('indicadoresDesc')}</span>
       </div>
-      <div className="grid-indicadores">
+      <div className="grid-indicadores dashboard-indicadores-mercado">
         <CartaoResumo titulo={t('selic')} valor={`${indicadores.selic}%`} descricao={t('indicadoresDesc')} />
         {indicadores.cdi != null && (
           <CartaoResumo titulo={t('cdi')} valor={`${indicadores.cdi}%`} descricao={t('indicadoresDesc')} />
@@ -214,7 +212,7 @@ function SecaoMetas({ metas, t, formatar }) {
   }
 
   return (
-    <section className="card">
+    <section className="card dashboard-metas">
       <div className="card-titulo">
         <h2>{t('metas')}</h2>
         <span>{lista.length > 0 ? `${lista.length} ${t('metasCadastradas')}` : t('nenhumaMeta')}</span>
@@ -226,7 +224,7 @@ function SecaoMetas({ metas, t, formatar }) {
             <li key={meta.id}>
               <span>{meta.descricao}</span>
               <strong>
-                {formatar(Number(meta.valor_atual))} de {formatar(Number(meta.valor_objetivo))}
+                {formatar(Number(meta.valor_atual))} {t('metaProgressoSeparador')} {formatar(Number(meta.valor_objetivo))}
                 <button
                   type="button"
                   className="btn btn-outline btn-pequeno"
@@ -246,7 +244,7 @@ function SecaoMetas({ metas, t, formatar }) {
           name="descricao"
           value={descricao}
           onChange={(evento) => setDescricao(evento.target.value)}
-          placeholder="Ex.: Reserva de emergência"
+          placeholder={t('metaPlaceholder')}
         />
         <div className="form-grade">
           <CampoFormulario

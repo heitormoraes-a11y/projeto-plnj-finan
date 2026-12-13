@@ -8,10 +8,18 @@ import BarraSuperior from '../components/BarraSuperior'
  */
 export default function LayoutApp() {
   const { pathname } = useLocation()
-  const temaAnalise = pathname.startsWith('/analise')
+  const temaPagina = pathname.startsWith('/analise')
+    ? ' tema-analise'
+    : pathname.startsWith('/dashboard')
+      ? ' tema-liquid tema-dashboard'
+      : pathname.startsWith('/produtos')
+        ? ' tema-liquid tema-produtos'
+        : pathname.startsWith('/perfil')
+          ? ' tema-liquid tema-perfil'
+          : ''
 
   return (
-    <div className={`layout-app${temaAnalise ? ' tema-analise' : ''}`}>
+    <div className={`layout-app${temaPagina}`}>
       <a href="#conteudo-principal" className="pular-conteudo">Pular para o conteúdo</a>
       <Sidebar />
 

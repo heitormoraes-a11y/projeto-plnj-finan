@@ -20,7 +20,7 @@ export default function Produtos() {
   async function pesquisar(evento) {
     evento.preventDefault()
     if (busca.trim().length < 2) {
-      setErro('Digite pelo menos 2 caracteres.')
+      setErro(t('termoBuscaCurto'))
       return
     }
     setCarregando(true)
@@ -42,34 +42,47 @@ export default function Produtos() {
   }
 
   return (
-    <div>
-      <div className="page-header">
+    <div className="produtos-pagina">
+      <div className="page-header produtos-cabecalho">
         <h1>{t('pesquisarTitulo')}</h1>
         <p>{t('pesquisarDesc')}</p>
       </div>
 
-      {/* Pesquisa no catálogo */}
-      <form className="pesquisa" onSubmit={pesquisar}>
-        <input className="campo-input" type="search" placeholder={t('termoPlaceholder')} value={busca} onChange={(evento) => setBusca(evento.target.value)} />
-        <button className="btn btn-primary" type="submit" disabled={carregando}>{carregando ? t('pesquisando') : t('pesquisarBtn')}</button>
-      </form>
+      <section className="produtos-pesquisa vidro-superficie" aria-label={t('pesquisarTitulo')}>
+        <form className="pesquisa" onSubmit={pesquisar}>
+          <label className="sr-only" htmlFor="busca-produtos">{t('pesquisarTitulo')}</label>
+          <input
+            id="busca-produtos"
+            className="campo-input"
+            type="search"
+            placeholder={t('termoPlaceholder')}
+            value={busca}
+            onChange={(evento) => setBusca(evento.target.value)}
+          />
+          <button className="btn btn-primary" type="submit" disabled={carregando}>
+            {carregando ? t('pesquisando') : t('pesquisarBtn')}
+          </button>
+        </form>
+      </section>
 
       {(origemBusca || avisoBusca) && (
-        <p className="produto-analisado-info" role="status">
+        <p className="produto-analisado-info produtos-origem" role="status">
           {origemBusca}{avisoBusca ? ` — ${avisoBusca}` : ''}
         </p>
       )}
 
-      {erro && <div className="card estado-vazio"><p>{erro}</p></div>}
-      {carregando && <div className="card estado-vazio"><p>{t('buscar')}</p></div>}
-      {!carregando && pesquisou && produtos.length === 0 && !erro && <div className="card estado-vazio"><p>{t('nenhumProduto')}</p></div>}
+      {erro && <div className="card vidro-superficie produtos-estado" role="alert"><p>{erro}</p></div>}
+      {carregando && <div className="card vidro-superficie produtos-estado" role="status"><p>{t('buscar')}</p></div>}
+      {!carregando && pesquisou && produtos.length === 0 && !erro && (
+        <div className="card vidro-superficie produtos-estado"><p>{t('nenhumProduto')}</p></div>
+      )}
 
-      <div className="grade-produtos">
+      <div className="grade-produtos produtos-grade" aria-live="polite">
         {produtos.map((produto) => (
-          <article className="cartao-produto" key={produto.idExterno}>
+          <article className="cartao-produto produto-vidro" key={produto.idExterno}>
             <div className="cartao-produto-imagem">
-              {produto.imagem ? <img src={produto.imagem} alt={produto.nome} /> : <span>Imagem não disponível</span>}
-              <span className="cartao-produto-categoria">{produto.categoria || 'Produto'}</span>
+              {produto.imagem ? <img src={produto.imagem} alt={produto.nome} /> : <span>{t('imagemIndisponivel')}</span>}
+              <span className="cartao-produto-categoria">{produto.categoria || t('produto')}</span>
             </div>
             <div className="cartao-produto-conteudo">
               <h3>{produto.nome}</h3>
@@ -79,15 +92,15 @@ export default function Produtos() {
               </strong>
               {produto.precoOriginal != null && produto.moedaOriginal && produto.moedaOriginal !== produto.moeda && (
                 <span className="cartao-produto-loja">
-                  Original: {formatar(produto.precoOriginal, produto.moedaOriginal)}
-                  {produto.cotacao?.data ? ` · cotação de ${produto.cotacao.data}` : ''}
+                  {t('precoOriginal')}: {formatar(produto.precoOriginal, produto.moedaOriginal)}
+                  {produto.cotacao?.data ? ` · ${t('cotacaoDe')} ${produto.cotacao.data}` : ''}
                 </span>
               )}
               {produto.disponibilidade && (
-                <span className="cartao-produto-loja">Disponibilidade: {produto.disponibilidade}</span>
+                <span className="produto-disponibilidade">{t('disponibilidade')}: {produto.disponibilidade}</span>
               )}
               {produto.conversaoIndisponivel && (
-                <span className="cartao-produto-loja" role="status">Câmbio indisponível; análise exige preço em BRL.</span>
+                <span className="produto-aviso" role="status">{t('cambioSemConversao')}</span>
               )}
               <div className="cartao-produto-rodape">
                 <button
