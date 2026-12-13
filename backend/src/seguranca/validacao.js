@@ -38,6 +38,11 @@ export const schemaLogin = z.object({
   senha: z.string().min(1).max(72),
 })
 
+export const schemaPerfil = z.object({
+  nome: textoLivre(1, 120),
+  email: z.string().trim().toLowerCase().email().max(180),
+})
+
 export const schemaRecuperacao = z.object({
   email: z.string().trim().toLowerCase().email().max(180),
 })
@@ -65,6 +70,9 @@ export const schemaAnalise = z.object({
   rendaMensal: z.coerce.number().finite().min(0).max(1e9),
   gastosMensais: z.coerce.number().finite().min(0).max(1e9),
   dinheiroGuardado: z.coerce.number().finite().min(0).max(1e9),
+  economiaPretendida: z.coerce.number().finite().min(0).max(1e9).default(0),
+  parcelas: z.coerce.number().int().min(1).max(120).default(1),
+  taxaMensalPercentual: z.coerce.number().finite().min(0).max(100).default(0),
   produto: z
     .object({
       idExterno: z.string().trim().max(120),

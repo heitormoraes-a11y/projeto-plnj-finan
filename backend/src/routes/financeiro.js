@@ -21,7 +21,7 @@ function eErroDeConexao(erro) { return local.erroDeConexao(erro) }
 router.get('/', async (req, res) => {
   try {
     const resultado = await banco.query('SELECT renda_mensal, gastos_mensais, dinheiro_guardado, economia_pretendida FROM dados_financeiros WHERE usuario_id = $1', [req.usuario.id])
-    return res.json(resultado.rows[0] || { renda_mensal: 0, gastos_mensais: 0, dinheiro_guardado: 0, economia_pretendida: 0 })
+    return res.set('X-Planpay-Storage', 'postgres').json(resultado.rows[0] || { renda_mensal: 0, gastos_mensais: 0, dinheiro_guardado: 0, economia_pretendida: 0 })
   } catch (erro) {
     if (!eErroDeConexao(erro)) { logErro('financeiro-get', erro); return res.status(500).json({ erro: 'Não foi possível carregar os dados financeiros.' }) }
     return res.json(local.buscar(req.usuario.id))

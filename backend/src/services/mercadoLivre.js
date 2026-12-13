@@ -1,3 +1,5 @@
+import { buscarCotacao } from './cambio.js'
+
 // Busca produtos no DummyJSON (catálogo de demonstração).
 // A API do Mercado Livre passou a exigir token (HTTP 403), então este
 // serviço usa um catálogo aberto. O frontend avisa a origem dos dados.
@@ -49,7 +51,7 @@ export async function buscarProdutos(termo) {
         moeda: 'USD',
         loja: null,
         imagem: produto.thumbnail || null,
-        url: 'https://lista.mercadolivre.com.br/' + encodeURIComponent(produto.title),
+        url: null,
         categoria: produto.category || null,
         origem: 'Catálogo de demonstração (DummyJSON)',
       }))
@@ -75,7 +77,7 @@ export async function buscarProdutos(termo) {
             moeda: 'USD',
             loja: null,
             imagem: produto.image || null,
-            url: 'https://lista.mercadolivre.com.br/' + encodeURIComponent(produto.title),
+            url: null,
             categoria: produto.category || null,
             origem: 'Catálogo de demonstração (FakeStore)',
           }))
@@ -86,5 +88,30 @@ export async function buscarProdutos(termo) {
   }
 
   if (produtos.length === 0) throw new Error('A busca de produtos retornou vazio.')
-  return produtos
+
+  let cotacao = null
+  try {
+    cotacao = await buscarCotacao('USD')
+  } catch {
+    cotacao = null
+  }
+
+  return produtos.map((produto) => {
+    if (produto.moeda === 'USD' && cotacao) {
+      return {
+        ...produto,
+        precoOriginal: produto.preco,
+        moedaOriginal: 'USD',
+        preco: Number((produto.preco * cotacao.valor).toFixed(2)),
+        moeda: 'BRL',
+        cotacao: { valor: cotacao.valor, data: cotacao.data, fonte: cotacao.fonte },
+      }
+    }
+    return {
+      ...produto,
+      precoOriginal: produto.preco,
+      moedaOriginal: produto.moeda,
+      conversaoIndisponivel: Boolean(produto.moeda && produto.moeda !== 'BRL'),
+    }
+  })
 }

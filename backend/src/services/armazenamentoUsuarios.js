@@ -68,3 +68,15 @@ export function atualizarSenha(email, senhaHash) {
   salvar(lista)
   return { id: usuario.id }
 }
+
+export function atualizarPerfil(id, nome, email) {
+  const lista = carregar()
+  const usuario = lista.find((item) => item.id === id)
+  if (!usuario) return null
+  const conflito = lista.find((item) => item.email === String(email).trim().toLowerCase() && item.id !== id)
+  if (conflito) return { conflito: true }
+  usuario.nome = nome
+  usuario.email = String(email).trim().toLowerCase()
+  salvar(lista)
+  return { id: usuario.id, nome: usuario.nome, email: usuario.email, criado_em: usuario.criado_em }
+}

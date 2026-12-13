@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "planpay-api",
   "version": "1.0.0",
   "private": true,
@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
     "migrate": "node-pg-migrate -f migrate-config.js up",
     "migrate:down": "node-pg-migrate -f migrate-config.js down"
   },
   "dependencies": {
-    "amazon-buddy": "^2.2.45",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

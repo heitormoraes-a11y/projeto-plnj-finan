@@ -68,6 +68,9 @@ export default function AnaliseCompra() {
           rendaMensal: Number(financeiro.renda_mensal),
           gastosMensais: Number(financeiro.gastos_mensais),
           dinheiroGuardado: Number(financeiro.dinheiro_guardado),
+          economiaPretendida: Number(financeiro.economia_pretendida),
+          parcelas,
+          taxaMensalPercentual: 0,
           produto,
         }),
       })
@@ -79,7 +82,8 @@ export default function AnaliseCompra() {
     }
   }
 
-  const valorParcela = parcelas > 0 ? Number(preco) / parcelas : 0
+  const valorParcela = resultado?.numeros?.valorParcela
+    ?? (parcelas > 0 ? Number(preco) / parcelas : 0)
 
   return (
     <div className="pagina-estreita">
@@ -187,10 +191,24 @@ export default function AnaliseCompra() {
               </li>
             )}
             {parcelas > 1 && (
-              <li>
-                <span>{t('parceladoEm')} {parcelas}x</span>
-                <strong>{formatar(valorParcela)} {t('porMes')}</strong>
-              </li>
+              <>
+                <li>
+                  <span>{t('parceladoEm')} {parcelas}x</span>
+                  <strong>{formatar(valorParcela)} {t('porMes')}</strong>
+                </li>
+                {resultado.numeros.totalParcelado != null && (
+                  <li>
+                    <span>Total parcelado</span>
+                    <strong>{formatar(resultado.numeros.totalParcelado)}</strong>
+                  </li>
+                )}
+                {resultado.numeros.custoExtra > 0 && (
+                  <li>
+                    <span>Diferença para pagamento à vista</span>
+                    <strong>{formatar(resultado.numeros.custoExtra)}</strong>
+                  </li>
+                )}
+              </>
             )}
           </ul>
 

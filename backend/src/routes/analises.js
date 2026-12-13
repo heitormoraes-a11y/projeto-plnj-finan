@@ -11,37 +11,44 @@ import { verificarToken } from '../middleware/verificarToken.js'
 import { explicarAnalise } from '../services/ia.js'
 import { schemaAnalise, validar } from '../seguranca/validacao.js'
 import { logErro } from '../seguranca/logger.js'
+import { calcularAnaliseFinanceira } from '../services/analiseFinanceira.js'
 
 const router = Router()
 router.use(verificarToken)
 
 router.post('/', validar(schemaAnalise), async (req, res) => {
-  const { preco, rendaMensal, gastosMensais, dinheiroGuardado, produto = null } = req.body
-
-  const disponivelMensal = Math.max(0, Number(rendaMensal) - Number(gastosMensais))
-  const disponivelTotal = disponivelMensal + Number(dinheiroGuardado)
-
-  // O que falta em cada caminho e quantos meses de sobra seriam necessários
-  const faltaReserva = Math.max(0, Math.ceil(Number(preco) - Number(dinheiroGuardado)))
-  const mesesComSobra = disponivelMensal > 0 ? Math.ceil(Math.max(0, Number(preco)) / disponivelMensal) : null
-
-  let classificacao
-  if (Number(preco) <= Number(dinheiroGuardado)) {
-    classificacao = 'tranquila'
-  } else if (Number(preco) <= disponivelTotal) {
-    classificacao = 'apertada'
-  } else {
-    classificacao = 'nao-recomendada'
-  }
-
-  const textoResultado = {
-    tranquila: 'Você já tem guardado o suficiente para pagar à vista, sem depender do salário do mês.',
-    apertada: 'A compra só fecha somando a reserva com a sobra mensal. Usar a reserva tem custo — avalie com calma.',
-    'nao-recomendada': 'O preço é maior do que tudo que você tem disponível hoje. Melhor esperar e guardar.',
-  }[classificacao]
+  const {
+    preco,
+    rendaMensal,
+    gastosMensais,
+    dinheiroGuardado,
+    economiaPretendida,
+    parcelas,
+    taxaMensalPercentual,
+    produto = null,
+  } = req.body
+  const calculo = calcularAnaliseFinanceira({
+    preco,
+    rendaMensal,
+    gastosMensais,
+    dinheiroGuardado,
+    economiaPretendida,
+    parcelas,
+    taxaMensalPercentual,
+  })
+  const textoResultado = calculo.textoResultado
 
   try {
-    const explicacao = await explicarAnalise({ preco: Number(preco), rendaMensal: Number(rendaMensal), gastosMensais: Number(gastosMensais), dinheiroGuardado: Number(dinheiroGuardado), resultado: textoResultado })
+    const explicacao = await explicarAnalise({
+      ...calculo.numeros,
+      preco: Number(preco),
+      rendaMensal: Number(rendaMensal),
+      gastosMensais: Number(gastosMensais),
+      dinheiroGuardado: Number(dinheiroGuardado),
+      economiaPretendida: Number(economiaPretendida),
+      resultado: textoResultado,
+      classificacao: calculo.classificacao,
+    })
     // Se veio um produto, salva/atualiza e usa o id interno dele
     let produtoIdBanco = null
     if (produto?.idExterno && produto?.nome) {
@@ -63,13 +70,8 @@ router.post('/', validar(schemaAnalise), async (req, res) => {
     )
     return res.status(201).json({
       analise: salvo.rows[0],
-      classificacao,
-      numeros: {
-        disponivelMensal,
-        dinheiroGuardado: Number(dinheiroGuardado),
-        faltaReserva,
-        mesesComSobra,
-      },
+      classificacao: calculo.classificacao,
+      numeros: calculo.numeros,
       explicacao,
     })
   } catch (erro) {

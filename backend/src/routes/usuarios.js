@@ -11,7 +11,6 @@
 //   de qualquer query. Rate limit: seguranca/rateLimit.js.
 // - LGPD: DELETE /conta (rota abaixo) exclui a conta e os dados ligados e
 //   revoga todas as sessões do usuário.
-// - Usuário de teste local: heitor@teste.com / senha teste123 (dev, fallback).
 // - Erros de conexão com o Postgres caem no fallback local
 //   (services/armazenamentoUsuarios.js, arquivo backend/data/usuarios.json).
 // - Logs: pino (seguranca/logger.js) — nunca logar senha/token.
@@ -29,6 +28,7 @@ import {
   schemaLogin,
   schemaRecuperacao,
   schemaRedefinirSenha,
+  schemaPerfil,
   validar,
 } from '../seguranca/validacao.js'
 import {
@@ -167,6 +167,29 @@ router.get('/me', verificarToken, async (req, res) => {
   return res.json({ id: usuario.id, nome: usuario.nome, email: usuario.email, criado_em: usuario.criado_em })
 })
 
+router.put('/me', verificarToken, validar(schemaPerfil), async (req, res) => {
+  const { nome, email } = req.body
+  try {
+    const resultado = await banco.query(
+      'UPDATE usuarios SET nome = $1, email = $2 WHERE id = $3 RETURNING id, nome, email, criado_em',
+      [nome, email, req.usuario.id],
+    )
+    if (!resultado.rows[0]) return res.status(404).json({ erro: 'Usuário não encontrado.' })
+    return res.json(resultado.rows[0])
+  } catch (erro) {
+    if (erro.code === '23505') return res.status(409).json({ erro: 'Este e-mail já está cadastrado.' })
+    if (!eErroDeConexao(erro)) {
+      logErro('perfil-put', erro)
+      return res.status(500).json({ erro: 'Não foi possível atualizar o perfil.' })
+    }
+  }
+
+  const atualizado = local.atualizarPerfil(req.usuario.id, nome, email)
+  if (atualizado?.conflito) return res.status(409).json({ erro: 'Este e-mail já está cadastrado.' })
+  if (!atualizado) return res.status(404).json({ erro: 'Usuário não encontrado.' })
+  return res.json(atualizado)
+})
+
 // Solicita recuperação de senha. Responde igual exista ou não o e-mail
 // (não revela quais contas estão cadastradas).
 router.post('/recuperar-senha', limiteRecuperacao, validar(schemaRecuperacao), async (req, res) => {
@@ -187,12 +210,11 @@ router.post('/recuperar-senha', limiteRecuperacao, validar(schemaRecuperacao), a
 
   let token = null
   if (existe) token = criarToken(email)
-  // Sem servidor de e-mail configurado, devolvemos o token na resposta para
-  // testes locais. Em produção, substitua por envio de e-mail real.
-  return res.json({
+  const resposta = {
     mensagem: 'Se este e-mail estiver cadastrado, enviaremos as instruções de recuperação.',
-    token,
-  })
+  }
+  if (process.env.NODE_ENV !== 'production' && token) resposta.token = token
+  return res.json(resposta)
 })
 
 // Redefine a senha usando o token recebido na recuperação

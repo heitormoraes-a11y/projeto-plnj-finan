@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { pegarUsuario, pegarRefresh, limparSessao } from '../utils/autenticacao'
+import { pegarUsuario, pegarRefresh, pegarToken, limparSessao, salvarSessao } from '../utils/autenticacao'
 import { requisicao } from '../services/api'
 import { usarMoeda } from '../utils/formatadores'
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
@@ -17,17 +17,48 @@ export default function Perfil() {
   const [financeiro, setFinanceiro] = useState(null)
   const [erro, setErro] = useState('')
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
+  const [nome, setNome] = useState(pegarUsuario()?.nome || '')
+  const [email, setEmail] = useState(pegarUsuario()?.email || '')
+  const [salvandoPerfil, setSalvandoPerfil] = useState(false)
+  const [mensagemPerfil, setMensagemPerfil] = useState('')
 
   useEffect(() => {
     // Puxa o perfil atualizado (e valida se o token ainda vale)
     requisicao('/usuarios/me')
-      .then(setUsuario)
+      .then((dados) => {
+        setUsuario(dados)
+        setNome(dados.nome || '')
+        setEmail(dados.email || '')
+      })
       .catch((erroApi) => setErro(erroApi.message))
 
     requisicao('/financeiro')
       .then(setFinanceiro)
       .catch(() => {})
   }, [])
+
+  async function salvarPerfil(evento) {
+    evento.preventDefault()
+    setErro('')
+    setMensagemPerfil('')
+    setSalvandoPerfil(true)
+    try {
+      const atualizado = await requisicao('/usuarios/me', {
+        method: 'PUT',
+        body: JSON.stringify({ nome, email }),
+      })
+      setUsuario(atualizado)
+      salvarSessao({
+        tokenAcesso: pegarToken(),
+        tokenRefresh: pegarRefresh(),
+      }, atualizado)
+      setMensagemPerfil('Perfil atualizado com sucesso.')
+    } catch (erroPerfil) {
+      setErro(erroPerfil.message)
+    } finally {
+      setSalvandoPerfil(false)
+    }
+  }
 
   // Segurança: revoga o refresh no servidor antes de limpar o navegador.
   function sairDaConta() {
@@ -86,6 +117,21 @@ export default function Perfil() {
               )}
             </div>
           </div>
+
+          <form onSubmit={salvarPerfil} style={{ margin: '16px 0' }}>
+            <label className="campo-formulario">
+              <span>Nome</span>
+              <input className="campo-input" value={nome} onChange={(evento) => setNome(evento.target.value)} maxLength={120} />
+            </label>
+            <label className="campo-formulario" style={{ marginTop: 10 }}>
+              <span>E-mail</span>
+              <input className="campo-input" type="email" value={email} onChange={(evento) => setEmail(evento.target.value)} maxLength={180} />
+            </label>
+            {mensagemPerfil && <p className="texto-suave" role="status">{mensagemPerfil}</p>}
+            <button type="submit" className="btn btn-primary btn-full" disabled={salvandoPerfil}>
+              {salvandoPerfil ? 'Salvando...' : 'Salvar perfil'}
+            </button>
+          </form>
 
           <ul className="resultado-lista">
             <li>
