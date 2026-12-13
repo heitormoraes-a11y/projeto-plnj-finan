@@ -1,5 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { pegarUsuario, pegarRefresh, limparSessao } from '../utils/autenticacao'
+import { useState } from 'react'
+import { pegarUsuario, limparSessao } from '../utils/autenticacao'
+import { requisicao } from '../services/api'
 import '../styles/layout.css'
 
 /**
@@ -9,23 +11,24 @@ import '../styles/layout.css'
 export default function BarraSuperior() {
   const navigate = useNavigate()
   const usuario = pegarUsuario()
+  const [erro, setErro] = useState('')
+  const [saindo, setSaindo] = useState(false)
   const iniciais = usuario?.nome
     ? usuario.nome.split(' ').map((parte) => parte[0]).join('').slice(0, 2)
     : ''
 
-  // Segurança: avisa o servidor (revoga o refresh token) e depois limpa o navegador.
-  function sairDaConta() {
-    const tokenRefresh = pegarRefresh()
-    if (tokenRefresh) {
-      // Best-effort: mesmo se falhar, a sessão local é limpa
-      fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000/api'}/usuarios/logout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tokenRefresh }),
-      }).catch(() => {})
+  async function sairDaConta() {
+    setSaindo(true)
+    setErro('')
+    try {
+      await requisicao('/usuarios/logout', { method: 'POST' })
+      limparSessao()
+      navigate('/')
+    } catch (erroApi) {
+      setErro(erroApi.message)
+    } finally {
+      setSaindo(false)
     }
-    limparSessao()
-    navigate('/')
   }
 
   return (
@@ -37,11 +40,12 @@ export default function BarraSuperior() {
           <strong>{usuario?.nome || 'Usuário'}</strong>
           <span>{usuario?.email}</span>
         </Link>
-        <button type="button" className="btn btn-outline btn-pequeno" onClick={sairDaConta}>
-          Sair
+        <button type="button" className="btn btn-outline btn-pequeno" onClick={sairDaConta} disabled={saindo}>
+          {saindo ? 'Saindo...' : 'Sair'}
         </button>
         <Link to="/perfil" className="avatar">{iniciais}</Link>
       </div>
+      {erro && <p role="alert" className="texto-suave">{erro}</p>}
     </header>
   )
 }

@@ -16,3 +16,9 @@ export const banco = new Pool({
 banco.on('error', (erro) => {
   console.error('Erro inesperado na conexão com o PostgreSQL:', erro.message)
 })
+
+export function bancoIndisponivel(erro) {
+  return ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'ECONNRESET', 'EHOSTUNREACH'].includes(erro?.code) ||
+    ['28P01', '3D000', '57P01', '57P03'].includes(erro?.code) ||
+    String(erro?.message || '').includes('SASL')
+}

@@ -2,8 +2,10 @@
 // Salvo no navegador (localStorage) para manter a escolha entre páginas.
 
 import { createContext, useContext, useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { traduzir } from '../utils/traducoes'
 import { requisicao } from '../services/api'
+import { pegarToken } from '../utils/autenticacao'
 
 // Moedas que o seletor oferece
 export const MOEDAS = [
@@ -36,6 +38,7 @@ const PADRAO = { idioma: 'pt-BR', moeda: 'BRL' }
 // Buscada via backend (GET /api/indicadores/cambio/{moeda}), que consulta
 // a BrasilAPI com fallback na AwesomeAPI. Nenhuma cotação é inventada.
 export function PreferenciasProvider({ children }) {
+  const localizacao = useLocation()
   const [preferencias, setPreferencias] = useState(() => {
     try {
       const salvo = localStorage.getItem('planpay_preferencias')
@@ -47,6 +50,22 @@ export function PreferenciasProvider({ children }) {
   const [taxa, setTaxa] = useState(1) // quanto vale 1 BRL na moeda escolhida
   const [cotacoes, setCotacoes] = useState({ BRL: 1 }) // moeda -> quanto 1 unidade vale em BRL
   const [erroCambio, setErroCambio] = useState('')
+  const [erroPreferencias, setErroPreferencias] = useState('')
+
+  useEffect(() => {
+    if (!pegarToken()) return
+    let cancelado = false
+    requisicao('/usuarios/preferencias')
+      .then((dados) => {
+        if (cancelado) return
+        setPreferencias((atuais) => ({ ...atuais, ...dados }))
+        setErroPreferencias('')
+      })
+      .catch(() => {
+        if (!cancelado) setErroPreferencias('Não foi possível sincronizar as preferências com o banco.')
+      })
+    return () => { cancelado = true }
+  }, [localizacao.pathname])
 
   // Busca cotações de todas as moedas suportadas (em BRL) uma vez ao montar
   useEffect(() => {
@@ -60,20 +79,24 @@ export function PreferenciasProvider({ children }) {
             const valor = Number(dados.valor)
             if (Number.isFinite(valor) && valor > 0) resultado[m.codigo] = valor
           } catch {
-            // mantém ausente; conversão cairá para 1:1
+            // Mantém ausente; os valores serão exibidos na moeda de origem.
           }
         }),
       )
       if (!cancelado) setCotacoes(resultado)
     }
     carregarCotacoes()
-    return () => { cancelado = true }
+    const intervalo = setInterval(carregarCotacoes, 60 * 60 * 1000)
+    return () => {
+      cancelado = true
+      clearInterval(intervalo)
+    }
   }, [])
 
   // Busca a taxa de câmbio no backend quando a moeda muda (ou a cada hora)
   useEffect(() => {
     if (preferencias.moeda === 'BRL') {
-      setTaxa(1)
+      setTaxa(null)
       setErroCambio('')
       return
     }
@@ -88,7 +111,7 @@ export function PreferenciasProvider({ children }) {
           setTaxa(1 / valorBRL)
           setErroCambio('')
         } else {
-          setTaxa(1)
+          setTaxa(null)
           setErroCambio('Cotação indisponível; exibindo valores em paridade 1:1.')
         }
       })
@@ -97,15 +120,22 @@ export function PreferenciasProvider({ children }) {
         setTaxa(1)
         setErroCambio(erroApi.message)
       })
-    const intervalo = setInterval(() => setPreferencias((p) => ({ ...p })), 60 * 60 * 1000)
     return () => {
       cancelado = true
-      clearInterval(intervalo)
     }
   }, [preferencias.moeda])
 
   function atualizar(novas) {
-    setPreferencias((atuais) => ({ ...atuais, ...novas }))
+    const atualizadas = { ...preferencias, ...novas }
+    setPreferencias(atualizadas)
+    if (pegarToken()) {
+      requisicao('/usuarios/preferencias', {
+        method: 'PUT',
+        body: JSON.stringify(atualizadas),
+      })
+        .then(() => setErroPreferencias(''))
+        .catch(() => setErroPreferencias('Preferência alterada localmente, mas não foi possível salvá-la no banco.'))
+    }
   }
 
   // Traduz uma chave no idioma atual (atalho para as telas)
@@ -114,7 +144,7 @@ export function PreferenciasProvider({ children }) {
   }
 
   return (
-    <PreferenciasContexto.Provider value={{ preferencias, atualizar, t, taxa, erroCambio, cotacoes }}>
+    <PreferenciasContexto.Provider value={{ preferencias, atualizar, t, taxa, erroCambio, erroPreferencias, cotacoes }}>
       {children}
     </PreferenciasContexto.Provider>
   )

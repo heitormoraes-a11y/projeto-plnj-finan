@@ -13,7 +13,7 @@ const recursos = [
   {
     icone: '⌕',
     titulo: 'Pesquisa de produtos',
-    texto: 'Busque produtos reais em catálogo aberto e veja o impacto no seu orçamento.',
+    texto: 'Pesquise produtos e confira a origem dos dados e o impacto no seu orçamento.',
   },
   {
     icone: '✦',

@@ -485,17 +485,6 @@
   gap: 14px;
 }
 
-/* Produto real consultado da Amazon: destaque discreto */
-.destaque-amazon {
-  max-width: 380px;
-  margin-bottom: 22px;
-  border-color: var(--primary);
-}
-
-.destaque-amazon .cartao-produto-imagem {
-  background: #fff;
-}
-
 .pesquisa {
   margin-bottom: 12px;
 }

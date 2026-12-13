@@ -43,6 +43,11 @@ export const schemaPerfil = z.object({
   email: z.string().trim().toLowerCase().email().max(180),
 })
 
+export const schemaPreferencias = z.object({
+  idioma: z.enum(['pt-BR', 'en-US', 'es-AR']),
+  moeda: z.enum(['BRL', 'USD', 'EUR', 'GBP', 'JPY', 'ARS', 'MXN', 'CAD', 'AUD', 'CNY', 'CHF', 'INR']),
+})
+
 export const schemaRecuperacao = z.object({
   email: z.string().trim().toLowerCase().email().max(180),
 })
@@ -67,10 +72,6 @@ export const schemaMeta = z.object({
 
 export const schemaAnalise = z.object({
   preco: z.coerce.number().finite().min(0).max(1e9),
-  rendaMensal: z.coerce.number().finite().min(0).max(1e9),
-  gastosMensais: z.coerce.number().finite().min(0).max(1e9),
-  dinheiroGuardado: z.coerce.number().finite().min(0).max(1e9),
-  economiaPretendida: z.coerce.number().finite().min(0).max(1e9).default(0),
   parcelas: z.coerce.number().int().min(1).max(120).default(1),
   taxaMensalPercentual: z.coerce.number().finite().min(0).max(100).default(0),
   produto: z
@@ -80,6 +81,10 @@ export const schemaAnalise = z.object({
       loja: z.string().trim().max(180).optional().nullable(),
       preco: z.coerce.number().min(0).max(1e9).optional().nullable(),
       moeda: z.string().trim().max(10).optional().nullable(),
+      precoOriginal: z.coerce.number().finite().min(0).max(1e9).optional().nullable(),
+      moedaOriginal: z.string().trim().max(3).optional().nullable(),
+      disponibilidade: z.string().trim().max(100).optional().nullable(),
+      demonstracao: z.boolean().optional(),
       imagem: z.string().url().max(1000).optional().nullable(),
       url: z.string().url().max(1000).optional().nullable(),
       origem: z.string().trim().max(60).optional().nullable(),
@@ -87,10 +92,14 @@ export const schemaAnalise = z.object({
     })
     .optional()
     .nullable(),
-})
-
-export const schemaLinkAmazon = z.object({
-  url: z.string().trim().min(10).max(500),
+}).superRefine((dados, contexto) => {
+  if (dados.produto?.moeda && dados.produto.moeda.toUpperCase() !== 'BRL') {
+    contexto.addIssue({
+      code: 'custom',
+      path: ['produto', 'moeda'],
+      message: 'Converta o preço para reais antes de salvar a análise do produto.',
+    })
+  }
 })
 
 export const schemaSalvarProduto = z.object({
@@ -98,8 +107,13 @@ export const schemaSalvarProduto = z.object({
   nome: textoLivre(1, 300),
   loja: z.string().trim().max(180).optional().nullable(),
   preco: z.coerce.number().min(0).max(1e9).optional().nullable(),
+  moeda: z.string().trim().length(3).optional().nullable(),
+  precoOriginal: z.coerce.number().min(0).max(1e9).optional().nullable(),
+  moedaOriginal: z.string().trim().length(3).optional().nullable(),
+  disponibilidade: z.string().trim().max(100).optional().nullable(),
+  demonstracao: z.boolean().optional(),
   imagem: z.string().max(1000).optional().nullable(),
-  url: z.string().max(1000),
+  url: z.string().url().max(1000).nullable(),
   origem: z.string().trim().max(60).optional().nullable(),
   categoria: z.string().trim().max(100).optional().nullable(),
 })

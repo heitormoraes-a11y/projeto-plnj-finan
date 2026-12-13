@@ -8,11 +8,11 @@
 //   (uptime, versão, banco) — aponte um UptimeRobot/HealthChecks.io nela.
 // - Rate limit global + específico em login/cadastro (seguranca/rateLimit.js).
 // - Logs estruturados via pino (seguranca/logger.js) — nunca logar segredos.
-// - Em produção lembrar de: trocar JWT_SECRET, configurar OPENAI_API_KEY
-//   (opcional), definir FRONTEND_URL e NODE_ENV=production.
+// - Em produção: configurar JWT_SECRET, FRONTEND_URL, SMTP e NODE_ENV=production.
 // =============================================================
 import express from 'express'
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
 import dotenv from 'dotenv'
 import { banco } from './config/database.js'
 import usuariosRoutes from './routes/usuarios.js'
@@ -33,6 +33,10 @@ const app = express()
 const PORTA = Number(process.env.PORT || 3000)
 const EM_PRODUCAO = process.env.NODE_ENV === 'production'
 
+if (!process.env.JWT_SECRET || (EM_PRODUCAO && process.env.JWT_SECRET.length < 32)) {
+  throw new Error('Configure JWT_SECRET (mínimo 32 caracteres em produção) no ambiente do backend.')
+}
+
 // Confiar em X-Forwarded-For somente atrás de proxy (correto p/ rate limit por IP real)
 if (EM_PRODUCAO) app.set('trust proxy', 1)
 
@@ -45,12 +49,13 @@ const originasPermitidas = (origem, callback) => {
   log.warn({ origem }, 'cors_origem_bloqueada')
   return callback(new Error('Origem não permitida pelo CORS.'))
 }
-app.use(cors({ origin: originasPermitidas }))
+app.use(cors({ origin: originasPermitidas, credentials: true }))
 
 // Limite global de requisições (proteção ampla; auth tem limites próprios)
 app.use(limiteGlobal)
 
 app.use(express.json({ limit: '100kb' })) // teto de payload, evita abuso de memória
+app.use(cookieParser())
 
 const INICIO = Date.now()
 
@@ -98,7 +103,10 @@ const servidor = app.listen(PORTA, () => {
 // Encerramento gracioso: fecha servidor e pool do banco (bom p/ Docker/PM2)
 async function encerrar(sinal) {
   log.info({ sinal }, 'encerrando_servidor')
-  servidor.close(() => process.exit(0))
+  servidor.close(async () => {
+    await banco.end()
+    process.exit(0)
+  })
   setTimeout(() => process.exit(1), 5000).unref()
 }
 process.on('SIGTERM', () => encerrar('SIGTERM'))

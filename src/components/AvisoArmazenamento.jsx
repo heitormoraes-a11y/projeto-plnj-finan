@@ -5,8 +5,8 @@ const CHAVE = 'planpay_aceite_armazenamento'
 
 /**
  * Banner de aviso sobre armazenamento local (LGPD/art. 8º do Marco Civil).
- * O Planpay guarda o token de sessão e as preferências no localStorage do
- * navegador — o aviso explica isso e só é exibido até a pessoa aceitar.
+ * O Planpay guarda o token de acesso e as preferências no localStorage;
+ * o refresh fica em cookie HttpOnly no backend.
  * Ao recusar, informamos que o login não funcionará sem o armazenamento.
  */
 export default function AvisoArmazenamento() {
@@ -39,7 +39,8 @@ export default function AvisoArmazenamento() {
     <div className="aviso-armazenamento" role="dialog" aria-label="Aviso sobre armazenamento local">
       <p>
         Usamos o <strong>armazenamento local do seu navegador</strong> (não cookies de rastreamento)
-        para guardar o token de sessão e suas preferências de idioma e moeda. Nenhum dado é
+        para guardar o token de acesso e suas preferências de idioma e moeda; o token de renovação
+        fica em cookie HttpOnly. Nenhum dado é
         compartilhado com anunciantes. Detalhes na{' '}
         <Link to="/politica-privacidade">Política de Privacidade</Link>.
       </p>

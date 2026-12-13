@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { pegarUsuario, pegarRefresh, pegarToken, limparSessao, salvarSessao } from '../utils/autenticacao'
+import { pegarUsuario, pegarToken, limparSessao, salvarSessao } from '../utils/autenticacao'
 import { requisicao } from '../services/api'
 import { usarMoeda } from '../utils/formatadores'
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
@@ -16,6 +16,7 @@ export default function Perfil() {
   const [usuario, setUsuario] = useState(pegarUsuario())
   const [financeiro, setFinanceiro] = useState(null)
   const [erro, setErro] = useState('')
+  const [erroFinanceiro, setErroFinanceiro] = useState('')
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
   const [nome, setNome] = useState(pegarUsuario()?.nome || '')
   const [email, setEmail] = useState(pegarUsuario()?.email || '')
@@ -34,7 +35,7 @@ export default function Perfil() {
 
     requisicao('/financeiro')
       .then(setFinanceiro)
-      .catch(() => {})
+      .catch((erroApi) => setErroFinanceiro(erroApi.message))
   }, [])
 
   async function salvarPerfil(evento) {
@@ -50,7 +51,6 @@ export default function Perfil() {
       setUsuario(atualizado)
       salvarSessao({
         tokenAcesso: pegarToken(),
-        tokenRefresh: pegarRefresh(),
       }, atualizado)
       setMensagemPerfil('Perfil atualizado com sucesso.')
     } catch (erroPerfil) {
@@ -60,15 +60,13 @@ export default function Perfil() {
     }
   }
 
-  // Segurança: revoga o refresh no servidor antes de limpar o navegador.
-  function sairDaConta() {
-    const tokenRefresh = pegarRefresh()
-    if (tokenRefresh) {
-      fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000/api'}/usuarios/logout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tokenRefresh }),
-      }).catch(() => {})
+  // Revoga a sessão do servidor antes de remover o JWT local.
+  async function sairDaConta() {
+    try {
+      await requisicao('/usuarios/logout', { method: 'POST' })
+    } catch (erroLogout) {
+      setErro(erroLogout.message)
+      return
     }
     limparSessao()
     navigate('/')
@@ -80,7 +78,7 @@ export default function Perfil() {
     try {
       await requisicao('/usuarios/conta', { method: 'DELETE' })
       limparSessao()
-      navigate('/politica-privacidade')
+      navigate('/')
     } catch (erroExclusao) {
       setErro(erroExclusao.message)
       setConfirmandoExclusao(false)
@@ -143,6 +141,7 @@ export default function Perfil() {
               <strong>{financeiro ? formatar(Number(financeiro.renda_mensal) || 0) : '—'}</strong>
             </li>
           </ul>
+          {erroFinanceiro && <p role="alert" className="texto-suave">{erroFinanceiro}</p>}
 
           <Link to="/configuracao" className="btn btn-outline btn-full">
             {t('editarDados')}

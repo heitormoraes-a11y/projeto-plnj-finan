@@ -52,12 +52,12 @@ export default function TermosServico() {
         <h2>4. Sobre preços e produtos de terceiros</h2>
         <ul>
           <li>
-            Os preços exibidos vêm de APIs públicas de terceiros (DummyJSON para catálogo de
-            demonstração, BrasilAPI/AwesomeAPI para câmbio). O Planpay <strong>não garante</strong>
+            Os preços exibidos podem vir da API do Mercado Livre ou, se indisponível, de um catálogo
+            DummyJSON claramente marcado como demonstração; câmbio vem da BrasilAPI/AwesomeAPI. O Planpay <strong>não garante</strong>
             que os preços estejam atualizados, corretos ou disponíveis.
           </li>
           <li>
-            O link "ver na loja" leva ao site do vendedor (por exemplo, Mercado Livre). A compra,
+            Quando fornecido pela fonte, o link leva ao anúncio original; produtos demonstrativos não têm link de compra. A compra,
             o pagamento e o pós-venda são de inteira responsabilidade do vendedor — o Planpay
             não intermedia nem processa pagamentos.
           </li>

@@ -8,6 +8,7 @@ const itensMenu = [
   { para: '/dashboard', icone: '▦', chave: 'dashboard' },
   { para: '/produtos', icone: '⌕', chave: 'produtos' },
   { para: '/analise', icone: '⚖', chave: 'analise' },
+  { para: '/historico', icone: '◷', chave: 'historico' },
   { para: '/perfil', icone: '☺', chave: 'perfil' },
   { para: '/configuracao', icone: '⚙', chave: 'configuracao' },
 ]
@@ -18,7 +19,7 @@ const itensMenu = [
  */
 export default function Sidebar() {
   const usuario = pegarUsuario()
-  const { preferencias, atualizar, t } = usarPreferencias()
+  const { preferencias, atualizar, t, erroPreferencias, erroCambio } = usarPreferencias()
 
   const iniciais = usuario?.nome
     ? usuario.nome.split(' ').map((parte) => parte[0]).join('').slice(0, 2)
@@ -42,6 +43,9 @@ export default function Sidebar() {
 
       {/* Idioma e moeda de exibição */}
       <div className="sidebar-preferencias">
+        {(erroPreferencias || erroCambio) && (
+          <p className="texto-suave" role="status">{erroPreferencias || 'Cotação de câmbio indisponível; os valores serão exibidos na moeda original.'}</p>
+        )}
         <label className="preferencia-seletor">
           <span>{t('idioma')}</span>
           <select

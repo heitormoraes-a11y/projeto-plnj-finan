@@ -1,42 +1,60 @@
-// Tokens de recuperação de senha: uso único, validade de 1 hora.
-// Guardados em memória (reiniciar a API invalida os tokens pendentes).
 import crypto from 'node:crypto'
+import { banco } from '../config/database.js'
 
-const TOKENS = new Map();
-const VALIDADE_MS = 60 * 60 * 1000;
+const VALIDADE_MS = 60 * 60 * 1000
 
-// Gera um token aleatório de 48 caracteres hex
-export function gerarToken() {
-  return crypto.randomBytes(24).toString("hex");
+function hashToken(token) {
+  return crypto.createHash('sha256').update(String(token)).digest('hex')
 }
 
-// Cria e guarda um token para o e-mail informado (invalida os anteriores)
-export function criarToken(email) {
-  const chave = String(email).trim().toLowerCase();
-  // Remove tokens antigos expirados
-  for (const [k, v] of TOKENS) {
-    if (Date.now() - v.criadoEm > VALIDADE_MS) TOKENS.delete(k);
+export async function criarToken(usuarioId) {
+  const token = crypto.randomBytes(24).toString('hex')
+  const cliente = await banco.connect()
+  try {
+    await cliente.query('BEGIN')
+    await cliente.query(
+      'DELETE FROM tokens_recuperacao WHERE usuario_id = $1 AND usado_em IS NULL',
+      [usuarioId],
+    )
+    await cliente.query(
+      'INSERT INTO tokens_recuperacao (token_hash, usuario_id, expira_em) VALUES ($1, $2, $3)',
+      [hashToken(token), usuarioId, new Date(Date.now() + VALIDADE_MS)],
+    )
+    await cliente.query('COMMIT')
+    return token
+  } catch (erro) {
+    await cliente.query('ROLLBACK')
+    throw erro
+  } finally {
+    cliente.release()
   }
-  const token = gerarToken();
-  TOKENS.set(token, { email: chave, criadoEm: Date.now(), usado: false });
-  return token;
 }
 
-// Valida o token: existe, não usado e dentro do prazo. Devolve o e-mail.
-export function validarToken(token) {
-  const registro = TOKENS.get(String(token || ""));
-  if (
-    !registro ||
-    registro.usado ||
-    Date.now() - registro.criadoEm > VALIDADE_MS
-  ) {
-    return null;
+export async function redefinirSenhaComToken(token, senhaHash) {
+  const cliente = await banco.connect()
+  try {
+    await cliente.query('BEGIN')
+    const resultado = await cliente.query(
+      `UPDATE tokens_recuperacao
+       SET usado_em = CURRENT_TIMESTAMP
+       WHERE token_hash = $1 AND usado_em IS NULL AND expira_em > CURRENT_TIMESTAMP
+       RETURNING usuario_id`,
+      [hashToken(token)],
+    )
+    const usuarioId = resultado.rows[0]?.usuario_id
+    if (!usuarioId) {
+      await cliente.query('ROLLBACK')
+      return null
+    }
+
+    await cliente.query('UPDATE usuarios SET senha_hash = $1 WHERE id = $2', [senhaHash, usuarioId])
+    await cliente.query('DELETE FROM sessoes WHERE usuario_id = $1', [usuarioId])
+    await cliente.query('COMMIT')
+    return usuarioId
+  } catch (erro) {
+    await cliente.query('ROLLBACK')
+    throw erro
+  } finally {
+    cliente.release()
   }
-  return registro.email;
-}
-
-// Marca o token como usado (não pode ser reutilizado)
-export function consumirToken(token) {
-  const registro = TOKENS.get(String(token || ""));
-  if (registro) registro.usado = true;
 }

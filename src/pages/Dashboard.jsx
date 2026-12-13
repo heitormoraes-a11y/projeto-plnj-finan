@@ -59,7 +59,7 @@ export default function Dashboard() {
   const dinheiroGuardado = Number(financeiro.dinheiro_guardado) || 0
   const economiaPretendida = Number(financeiro.economia_pretendida) || 0
 
-  const saldoLivre = rendaMensal - gastosMensais
+  const saldoLivre = rendaMensal - gastosMensais - economiaPretendida
   const percentualGastos = rendaMensal > 0 ? (gastosMensais / rendaMensal) * 100 : 0
   const reservaMeses = gastosMensais > 0 ? dinheiroGuardado / gastosMensais : 0
   const semDados = rendaMensal === 0 && gastosMensais === 0 && dinheiroGuardado === 0

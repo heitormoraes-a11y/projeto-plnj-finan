@@ -1,3 +1,7 @@
+function arredondar(valor) {
+  return Number(valor.toFixed(2))
+}
+
 export function calcularAnaliseFinanceira({
   preco,
   rendaMensal,
@@ -7,7 +11,7 @@ export function calcularAnaliseFinanceira({
   parcelas = 1,
   taxaMensalPercentual = 0,
 }) {
-  const precoBase = Number(preco)
+  const valorVista = Number(preco)
   const renda = Number(rendaMensal)
   const gastos = Number(gastosMensais)
   const guardado = Number(dinheiroGuardado)
@@ -15,56 +19,61 @@ export function calcularAnaliseFinanceira({
   const quantidadeParcelas = Number(parcelas)
   const taxaMensal = Number(taxaMensalPercentual)
 
-  const disponivelMensal = Math.max(0, renda - gastos)
-  const disponivelDepoisDaMeta = Math.max(0, disponivelMensal - economia)
+  const sobraAposGastos = renda - gastos
+  const sobraAposMeta = sobraAposGastos - economia
   const reservaMinima = gastos * 3
+  const valorDisponivelGuardado = Math.max(0, guardado - reservaMinima)
 
-  let valorParcela = precoBase
-  let totalParcelado = precoBase
+  let valorParcela = valorVista
   if (quantidadeParcelas > 1) {
     if (taxaMensal > 0) {
-      const fator = taxaMensal / 100
-      const base = (1 + fator) ** quantidadeParcelas
-      const coeficiente = (fator * base) / (base - 1)
-      valorParcela = precoBase * coeficiente
-      totalParcelado = valorParcela * quantidadeParcelas
+      const taxa = taxaMensal / 100
+      const fator = (1 + taxa) ** quantidadeParcelas
+      valorParcela = valorVista * ((taxa * fator) / (fator - 1))
     } else {
-      valorParcela = precoBase / quantidadeParcelas
-      totalParcelado = precoBase
+      valorParcela = valorVista / quantidadeParcelas
     }
   }
+  valorParcela = arredondar(valorParcela)
+  const totalParcelado = arredondar(valorParcela * quantidadeParcelas)
+  const custoExtra = arredondar(Math.max(0, totalParcelado - valorVista))
+  const impactoMensal = quantidadeParcelas === 1 ? valorVista : valorParcela
+  const sobraMensalDepoisDaCompra = sobraAposMeta - impactoMensal
+  const valorRetiradoDaReserva = quantidadeParcelas === 1
+    ? Math.max(0, valorVista - Math.max(0, sobraAposMeta))
+    : 0
+  const reservaDepoisDaCompra = guardado - valorRetiradoDaReserva
 
-  const custoExtramensal = quantidadeParcelas > 1 ? valorParcela : precoBase
-  const sobraMensalDepoisDaCompra = disponivelDepoisDaMeta - custoExtramensal
-  const reservaDepoisDaVista = quantidadeParcelas === 1
-    ? guardado - precoBase
-    : guardado
-  const custoExtra = Math.max(0, totalParcelado - precoBase)
-
-  let classificacao
-  let textoResultado
-  if (
+  const compraTranquila = sobraAposMeta >= 0 &&
+    reservaDepoisDaCompra >= reservaMinima &&
+    (quantidadeParcelas === 1
+      ? valorVista <= sobraAposMeta + valorDisponivelGuardado
+      : valorParcela <= sobraAposMeta)
+  const compraApertada = !compraTranquila && (
     quantidadeParcelas === 1
-      ? sobraMensalDepoisDaCompra >= 0 &&
-        guardado >= precoBase &&
-        reservaDepoisDaVista >= reservaMinima
-      : sobraMensalDepoisDaCompra >= 0 &&
-        reservaMinima <= guardado &&
-        totalParcelado <= disponivelDepoisDaMeta * quantidadeParcelas + guardado
-  ) {
-    classificacao = 'tranquila'
-    textoResultado = 'Compra tranquila: ela cabe no orçamento após os gastos essenciais e a economia pretendida, mantendo uma reserva adequada.'
-  } else if (
-    custoExtramensal <= disponivelMensal &&
-    guardado + disponivelDepoisDaMeta * quantidadeParcelas >= totalParcelado &&
-    reservaDepoisDaVista >= 0
-  ) {
-    classificacao = 'apertada'
-    textoResultado = 'Compra apertada: é possível, mas pode reduzir sua reserva ou comprometer parte relevante da margem mensal.'
-  } else {
-    classificacao = 'nao-recomendada'
-    textoResultado = 'Compra não recomendada: o custo ou o impacto mensal ultrapassa o que o orçamento sustenta hoje.'
-  }
+      ? valorVista <= Math.max(0, sobraAposGastos) + guardado
+      : valorParcela <= Math.max(0, sobraAposGastos)
+  )
+
+  const classificacao = compraTranquila
+    ? 'tranquila'
+    : compraApertada
+      ? 'apertada'
+      : 'nao-recomendada'
+  const textoResultado = {
+    tranquila: 'Compra tranquila: ela cabe no orçamento após os gastos e a economia planejada, sem reduzir a reserva abaixo da referência de três meses de gastos.',
+    apertada: 'Compra apertada: ela pode ser paga, mas reduz sua margem mensal, interfere na economia planejada ou deixa a reserva abaixo da referência.',
+    'nao-recomendada': 'Compra não recomendada: o valor ou a parcela excede a capacidade mensal e os recursos disponíveis sem comprometer despesas essenciais.',
+  }[classificacao]
+
+  const opcaoMenorCusto = Math.abs(valorVista - totalParcelado) < 0.01
+    ? 'empate'
+    : valorVista < totalParcelado
+      ? 'avista'
+      : 'parcelado'
+  const opcaoMenorImpactoMensal = quantidadeParcelas > 1 && valorParcela < valorVista
+    ? 'parcelado'
+    : 'avista'
 
   return {
     classificacao,
@@ -74,21 +83,25 @@ export function calcularAnaliseFinanceira({
       gastosMensais: gastos,
       dinheiroGuardado: guardado,
       economiaPretendida: economia,
-      disponivelMensal,
-      disponivelDepoisDaMeta,
+      disponivelMensal: Math.max(0, sobraAposGastos),
+      disponivelDepoisDaMeta: sobraAposMeta,
       reservaMinima,
-      reservaDepoisDaVista: Math.max(0, reservaDepoisDaVista),
+      reservaDepoisDaCompra: Math.max(0, reservaDepoisDaCompra),
       sobraMensalDepoisDaCompra,
-      precoVista: precoBase,
+      precoVista: valorVista,
       quantidadeParcelas,
       valorParcela,
       totalParcelado,
       custoExtra,
-      utilizaReserva: quantidadeParcelas === 1 && precoBase > disponivelDepoisDaMeta,
-      faltaReserva: Math.max(0, reservaMinima - reservaDepoisDaVista),
-      mesesComSobra: disponivelMensal > 0
-        ? Math.ceil(precoBase / disponivelDepoisDaMeta)
+      valorRetiradoDaReserva,
+      utilizaReserva: valorRetiradoDaReserva > 0,
+      faltaReserva: Math.max(0, reservaMinima - reservaDepoisDaCompra),
+      mesesComSobra: sobraAposMeta > 0
+        ? Math.ceil(Math.max(0, valorVista - valorDisponivelGuardado) / sobraAposMeta)
         : null,
+      opcaoMenorCusto,
+      opcaoMenorImpactoMensal,
+      taxaMensalPercentual: taxaMensal,
     },
   }
 }

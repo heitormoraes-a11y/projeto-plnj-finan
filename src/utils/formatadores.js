@@ -19,13 +19,26 @@ export function formatarMoeda(valor, moeda = 'BRL', idioma = 'pt-BR') {
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
 
 export function usarMoeda() {
-  const { preferencias, taxa, cotacoes } = usarPreferencias()
+  const { preferencias, cotacoes } = usarPreferencias()
   return (valor, moedaOverride) => {
     const moedaExibicao = preferencias.moeda
-    const cotacaoOrigem = cotacoes?.[moedaOverride || 'BRL'] || 1
-    const cotacaoDestino = cotacoes?.[moedaExibicao] || 1
-    // Converte do valor original (BRL ou moeda do produto) para a moeda de exibição
-    const valorConvertido = Number(valor || 0) * (cotacaoOrigem / cotacaoDestino)
-    return formatarMoeda(valorConvertido, moedaExibicao, preferencias.idioma)
+    const moedaOrigem = moedaOverride || 'BRL'
+    if (moedaOrigem === moedaExibicao) {
+      return formatarMoeda(valor, moedaOrigem, preferencias.idioma)
+    }
+
+    const cotacaoOrigem = moedaOrigem === 'BRL' ? 1 : cotacoes?.[moedaOrigem]
+    const cotacaoDestino = moedaExibicao === 'BRL' ? 1 : cotacoes?.[moedaExibicao]
+    if (
+      !Number.isFinite(Number(cotacaoOrigem)) ||
+      !Number.isFinite(Number(cotacaoDestino)) ||
+      Number(cotacaoOrigem) <= 0 ||
+      Number(cotacaoDestino) <= 0
+    ) {
+      return `${formatarMoeda(valor, moedaOrigem, preferencias.idioma)} (conversão indisponível)`
+    }
+
+    const valorBRL = Number(valor || 0) * Number(cotacaoOrigem)
+    return formatarMoeda(valorBRL / Number(cotacaoDestino), moedaExibicao, preferencias.idioma)
   }
 }

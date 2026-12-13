@@ -1,22 +1,21 @@
 import { buscarCotacao } from './cambio.js'
 
-// Busca produtos no DummyJSON (catálogo de demonstração).
-// A API do Mercado Livre passou a exigir token (HTTP 403), então este
-// serviço usa um catálogo aberto. O frontend avisa a origem dos dados.
+const URL_MERCADO_LIVRE = 'https://api.mercadolibre.com/sites/MLB/search'
 const URL_DUMMYJSON = 'https://dummyjson.com/products/search'
+const TEMPO_LIMITE_MS = 8000
 
-// O catálogo usa nomes em inglês; traduz termos comuns em português
 const TRADUCAO = {
   celular: 'smartphone',
   celulares: 'smartphone',
   telefone: 'smartphone',
   notebook: 'laptop',
-  'notebooks': 'laptop',
-  computador: 'laptop',
+  notebooks: 'laptop',
+  computador: 'computer',
+  computadores: 'computer',
   pc: 'computer',
   carro: 'vehicle',
   carros: 'vehicle',
-  TV: 'television',
+  tv: 'television',
   televisao: 'television',
   fone: 'headphones',
   fones: 'headphones',
@@ -27,91 +26,132 @@ const TRADUCAO = {
 }
 
 function traduzirTermo(termo) {
-  const chave = termo.toLowerCase()
-  if (TRADUCAO[chave]) return TRADUCAO[chave]
-  // 'notebook(s)' com plural em português
-  if (/^notebooks?$/.test(chave)) return 'laptop'
-  return termo
+  const chave = termo.trim().toLocaleLowerCase('pt-BR')
+  return TRADUCAO[chave] || termo
 }
 
-export async function buscarProdutos(termo) {
+async function buscarJson(url, opcoes = {}) {
+  const controlador = new AbortController()
+  const temporizador = setTimeout(() => controlador.abort(), TEMPO_LIMITE_MS)
+  try {
+    const resposta = await fetch(url, { ...opcoes, signal: controlador.signal })
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`)
+    return await resposta.json()
+  } finally {
+    clearTimeout(temporizador)
+  }
+}
+
+async function buscarMercadoLivre(termo) {
+  const url = new URL(URL_MERCADO_LIVRE)
+  url.searchParams.set('q', termo)
+  url.searchParams.set('limit', '20')
+  const headers = process.env.MERCADOLIVRE_ACCESS_TOKEN
+    ? { Authorization: `Bearer ${process.env.MERCADOLIVRE_ACCESS_TOKEN}` }
+    : {}
+  const dados = await buscarJson(url, { headers })
+
+  return (dados.results || []).map((produto) => ({
+    idExterno: `ml-${produto.id}`,
+    nome: produto.title,
+    preco: Number.isFinite(Number(produto.price)) ? Number(produto.price) : null,
+    moeda: produto.currency_id || null,
+    loja: 'Mercado Livre',
+    imagem: produto.thumbnail || null,
+    url: produto.permalink || null,
+    categoria: produto.category_id || null,
+    disponibilidade: Number.isFinite(Number(produto.available_quantity))
+      ? Number(produto.available_quantity) > 0 ? 'Disponível' : 'Indisponível'
+      : 'Não informada pela loja',
+    origem: 'Mercado Livre (API oficial)',
+    demonstracao: false,
+  }))
+}
+
+async function buscarCatalogoDemonstracao(termo) {
   const url = new URL(URL_DUMMYJSON)
   url.searchParams.set('q', traduzirTermo(termo))
   url.searchParams.set('limit', '20')
+  const dados = await buscarJson(url)
 
-  let produtos = []
-  try {
-    const resposta = await fetch(url)
-    if (resposta.ok) {
-      const dados = await resposta.json()
-      produtos = (dados.products || []).map((produto) => ({
-        idExterno: String(produto.id),
-        nome: produto.title,
-        preco: produto.price ?? null,
-        moeda: 'USD',
-        loja: null,
-        imagem: produto.thumbnail || null,
-        url: null,
-        categoria: produto.category || null,
-        origem: 'Catálogo de demonstração (DummyJSON)',
-      }))
-    }
-  } catch (erro) {
-    console.warn('DummyJSON falhou:', erro.message)
-  }
+  return (dados.products || []).map((produto) => ({
+    idExterno: `demo-dummyjson-${produto.id}`,
+    nome: produto.title,
+    preco: Number.isFinite(Number(produto.price)) ? Number(produto.price) : null,
+    moeda: 'USD',
+    loja: 'Catálogo demonstrativo',
+    imagem: produto.thumbnail || null,
+    url: null,
+    categoria: produto.category || null,
+    disponibilidade: 'Não informada',
+    origem: 'DummyJSON (somente demonstração; sem anúncio ou link de compra)',
+    demonstracao: true,
+  }))
+}
 
-  // Fallback: Fake Store API (catálogo aberto adicional)
-  if (produtos.length === 0) {
-    try {
-      const resposta = await fetch('https://fakestoreapi.com/products')
-      if (resposta.ok) {
-        const dados = await resposta.json()
-        const termoLower = termo.toLowerCase()
-        produtos = (dados || [])
-          .filter((p) => String(p.title).toLowerCase().includes(termoLower))
-          .slice(0, 20)
-          .map((produto) => ({
-            idExterno: `fs-${produto.id}`,
-            nome: produto.title,
-            preco: produto.price ?? null,
-            moeda: 'USD',
-            loja: null,
-            imagem: produto.image || null,
-            url: null,
-            categoria: produto.category || null,
-            origem: 'Catálogo de demonstração (FakeStore)',
-          }))
-      }
-    } catch (erro) {
-      console.warn('FakeStore falhou:', erro.message)
+async function converterParaReais(produto, cotacoes) {
+  if (produto.preco == null) return { ...produto, conversaoIndisponivel: false }
+  if (!produto.moeda) {
+    return {
+      ...produto,
+      preco: null,
+      precoOriginal: null,
+      moeda: null,
+      moedaOriginal: null,
+      conversaoIndisponivel: true,
     }
   }
-
-  if (produtos.length === 0) throw new Error('A busca de produtos retornou vazio.')
-
-  let cotacao = null
-  try {
-    cotacao = await buscarCotacao('USD')
-  } catch {
-    cotacao = null
-  }
-
-  return produtos.map((produto) => {
-    if (produto.moeda === 'USD' && cotacao) {
-      return {
-        ...produto,
-        precoOriginal: produto.preco,
-        moedaOriginal: 'USD',
-        preco: Number((produto.preco * cotacao.valor).toFixed(2)),
-        moeda: 'BRL',
-        cotacao: { valor: cotacao.valor, data: cotacao.data, fonte: cotacao.fonte },
-      }
-    }
+  const moeda = produto.moeda.toUpperCase()
+  if (moeda === 'BRL') {
     return {
       ...produto,
       precoOriginal: produto.preco,
-      moedaOriginal: produto.moeda,
-      conversaoIndisponivel: Boolean(produto.moeda && produto.moeda !== 'BRL'),
+      moedaOriginal: moeda,
+      moeda: 'BRL',
+      conversaoIndisponivel: false,
     }
-  })
+  }
+
+  try {
+    let cotacaoPendente = cotacoes.get(moeda)
+    if (!cotacaoPendente) {
+      cotacaoPendente = buscarCotacao(moeda)
+      cotacoes.set(moeda, cotacaoPendente)
+    }
+    const cotacao = await cotacaoPendente
+    return {
+      ...produto,
+      precoOriginal: produto.preco,
+      moedaOriginal: moeda,
+      preco: Number((produto.preco * cotacao.valor).toFixed(2)),
+      moeda: 'BRL',
+      cotacao: { valor: cotacao.valor, data: cotacao.data, fonte: cotacao.fonte },
+      conversaoIndisponivel: false,
+    }
+  } catch {
+    return {
+      ...produto,
+      precoOriginal: produto.preco,
+      moedaOriginal: moeda,
+      moeda,
+      conversaoIndisponivel: true,
+    }
+  }
+}
+
+export async function buscarProdutos(termo) {
+  let produtos
+  try {
+    produtos = await buscarMercadoLivre(termo)
+  } catch (erro) {
+    console.warn('API oficial do Mercado Livre indisponível:', erro.message)
+    produtos = []
+  }
+
+  if (produtos.length === 0) {
+    produtos = await buscarCatalogoDemonstracao(termo)
+  }
+
+  const cotacoes = new Map()
+  return Promise.all(produtos.map((produto) => converterParaReais(produto, cotacoes)))
 }

@@ -32,7 +32,7 @@ export default function PoliticaPrivacidade() {
           <li><strong>Senha:</strong> armazenada apenas como hash criptográfico (bcrypt) — ninguém, nem a equipe do projeto, consegue ler a sua senha original.</li>
           <li><strong>Dados financeiros que você informa:</strong> renda mensal, gastos mensais, dinheiro guardado e economia pretendida, além das metas que você criar.</li>
           <li><strong>Análises de compra:</strong> o preço considerado e o resultado calculado ficam vinculados à sua conta.</li>
-          <li><strong>Dados no seu navegador:</strong> o token de sessão (JWT) e suas preferências de idioma e moeda são salvos no <em>localStorage</em> do seu navegador. Nada disso é enviado para servidores de publicidade.</li>
+          <li><strong>Dados no seu navegador:</strong> o token de acesso (JWT) fica no <em>localStorage</em>; o token de renovação é um cookie HttpOnly, inacessível a scripts da página. As preferências ficam sincronizadas com a conta e também são armazenadas localmente. Nada disso é enviado para servidores de publicidade.</li>
         </ul>
         <p>O Planpay <strong>não coleta</strong> dados sensíveis (origem racial, saúde, biometria, religião etc.) e não usa cookies de rastreamento.</p>
       </section>
@@ -43,7 +43,7 @@ export default function PoliticaPrivacidade() {
           <li>Criar e autenticar sua conta (nome, e-mail, hash da senha).</li>
           <li>Calcular o painel financeiro e a análise de compra com os números que você informou.</li>
           <li>Manter sua sessão aberta entre páginas (token salvo no navegador).</li>
-          <li>Lembrar suas preferências de idioma e moeda.</li>
+          <li>Lembrar suas preferências de idioma e moeda na conta e neste navegador.</li>
         </ul>
         <p>
           Os dados financeiros são usados <strong>apenas para os cálculos que você pede</strong> — nunca
@@ -61,7 +61,7 @@ export default function PoliticaPrivacidade() {
             Se a chave de IA não estiver configurada, nada é enviado.
           </li>
           <li>
-            <strong>APIs públicas de dados:</strong> preços de catálogo (DummyJSON), câmbio
+            <strong>APIs públicas de dados:</strong> anúncios do Mercado Livre e catálogo demonstrativo (DummyJSON) quando a API real não estiver disponível, câmbio
             (BrasilAPI/AwesomeAPI) e feriados são buscados pelo backend, que atua apenas como
             intermediário — não enviamos seus dados pessoais a esses serviços.
           </li>
@@ -80,8 +80,8 @@ export default function PoliticaPrivacidade() {
           Você também pode pedir por e-mail: <a href="mailto:contato@planpay.app">contato@planpay.app</a>
         </p>
         <p>
-          Antes da exclusão, você também pode simplesmente apagar os dados do navegador
-          (localStorage) para remover o token de sessão deste dispositivo.
+          Para encerrar a sessão neste dispositivo, use o botão Sair no perfil; isso revoga o refresh token
+          no servidor e remove o token de acesso local.
         </p>
       </section>
 
@@ -107,10 +107,8 @@ export default function PoliticaPrivacidade() {
       <section>
         <h2>8. Projeto de estudo</h2>
         <p>
-          Como o Planpay é um projeto de estudo sem fins comerciais, ainda não há um
-          encarregado de dados (DPO) formal nem servidor de e-mail próprio. Esses pontos estão
-          listados como pendências no README do projeto e serão tratados caso o site se torne um
-          produto real.
+          A recuperação de senha em produção requer um servidor SMTP configurado pelo operador.
+          O Planpay é uma ferramenta de apoio e não substitui aconselhamento financeiro profissional.
         </p>
       </section>
 

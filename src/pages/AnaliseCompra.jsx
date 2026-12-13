@@ -30,12 +30,14 @@ function EtiquetaClassificacao({ classificacao }) {
 export default function AnaliseCompra() {
   const local = useLocation()
   const produto = local.state?.produto
+  const produtoSemConversao = Boolean(produto?.conversaoIndisponivel)
   const { t, preferencias } = usarPreferencias()
   const formatar = usarMoeda()
 
   const [financeiro, setFinanceiro] = useState(null)
-  const [preco, setPreco] = useState(produto?.preco ?? '')
+  const [preco, setPreco] = useState(produtoSemConversao ? '' : produto?.preco ?? '')
   const [parcelas, setParcelas] = useState(12)
+  const [taxaMensalPercentual, setTaxaMensalPercentual] = useState('')
   const [resultado, setResultado] = useState(null)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -65,13 +67,9 @@ export default function AnaliseCompra() {
         method: 'POST',
         body: JSON.stringify({
           preco: Number(preco),
-          rendaMensal: Number(financeiro.renda_mensal),
-          gastosMensais: Number(financeiro.gastos_mensais),
-          dinheiroGuardado: Number(financeiro.dinheiro_guardado),
-          economiaPretendida: Number(financeiro.economia_pretendida),
           parcelas,
-          taxaMensalPercentual: 0,
-          produto,
+          taxaMensalPercentual: Number(taxaMensalPercentual) || 0,
+          produto: produtoSemConversao ? null : produto,
         }),
       })
       setResultado(resposta)
@@ -98,7 +96,7 @@ export default function AnaliseCompra() {
           {produto.imagem && <img src={produto.imagem} alt={produto.nome} />}
           <div>
             <span className="produto-analisado-loja">
-              {t('produtoEncontrado')}
+              {produto.loja || produto.origem || t('produtoEncontrado')}
             </span>
             <h2>{produto.nome}</h2>
             <strong className="produto-analisado-preco">
@@ -106,6 +104,18 @@ export default function AnaliseCompra() {
                 ? t('precoIndisponivel')
                 : formatar(produto.preco, produto.moeda)}
             </strong>
+            {produto.precoOriginal != null && produto.moedaOriginal && produto.moedaOriginal !== produto.moeda && (
+              <p className="texto-suave">
+                Fonte: {formatar(produto.precoOriginal, produto.moedaOriginal)}
+                {produto.cotacao?.fonte ? ` · câmbio ${produto.cotacao.fonte}` : ''}
+                {produto.cotacao?.data ? ` (${produto.cotacao.data})` : ''}
+              </p>
+            )}
+            {produtoSemConversao && (
+              <p role="status" className="texto-suave">
+                Não foi possível converter para reais. Informe manualmente um preço em BRL para analisar; o produto não será salvo como se o valor original fosse em reais.
+              </p>
+            )}
             {produto.url && (
               <a className="btn btn-outline btn-pequeno" href={produto.url} target="_blank" rel="noreferrer" style={{ marginTop: 8, display: 'inline-block' }}>
                 Ir para a loja
@@ -128,7 +138,7 @@ export default function AnaliseCompra() {
         </div>
 
         <CampoFormulario
-          label={produto ? t('precoConsiderado') : t('precoProduto')}
+          label={produtoSemConversao ? 'Informe o preço em reais (BRL)' : produto ? t('precoConsiderado') : t('precoProduto')}
           tipo="number"
           name="preco"
           value={preco}
@@ -143,12 +153,40 @@ export default function AnaliseCompra() {
               type="button"
               key={opcao}
               className={opcao === parcelas ? 'filtro ativo' : 'filtro'}
-              onClick={() => setParcelas(opcao)}
+              onClick={() => {
+                setParcelas(opcao)
+                setResultado(null)
+              }}
             >
               {opcao === 1 ? t('avista') : `${opcao}x`}
             </button>
           ))}
         </div>
+        {parcelas > 1 && (
+          <>
+            <CampoFormulario
+              label="Juros mensais informados pela loja (%)"
+              tipo="number"
+              name="taxaMensalPercentual"
+              value={taxaMensalPercentual}
+              onChange={(evento) => {
+                setTaxaMensalPercentual(evento.target.value)
+                setResultado(null)
+              }}
+              min="0"
+              max="100"
+              step="0.01"
+            />
+            <p className="texto-suave">
+              Deixe em branco se a loja não informar uma taxa. Não estimamos juros por conta própria.
+            </p>
+          </>
+        )}
+        {parcelas > 1 && !taxaMensalPercentual && (
+          <p className="texto-suave">
+            Simulação sem juros porque nenhuma taxa foi informada. Se a loja informar juros ou total diferente, atualize o valor ou a taxa antes de comparar.
+          </p>
+        )}
 
         {erro && <p role="alert">{erro}</p>}
 
@@ -172,8 +210,22 @@ export default function AnaliseCompra() {
           <ul className="resultado-lista">
             <li>
               <span>{t('sobraMensal')}</span>
-              <strong>{formatar(resultado.numeros.disponivelMensal)}</strong>
+              <strong>{formatar(resultado.numeros.sobraMensalDepoisDaCompra)}</strong>
             </li>
+            <li>
+              <span>{t('saldoAntesDaCompra')}</span>
+              <strong>{formatar(resultado.numeros.disponivelDepoisDaMeta)}</strong>
+            </li>
+            <li>
+              <span>Reserva após o pagamento considerado</span>
+              <strong>{formatar(resultado.numeros.reservaDepoisDaCompra)}</strong>
+            </li>
+            {resultado.numeros.valorRetiradoDaReserva > 0 && (
+              <li>
+                <span>Valor retirado da reserva</span>
+                <strong>{formatar(resultado.numeros.valorRetiradoDaReserva)}</strong>
+              </li>
+            )}
             <li>
               <span>{t('dinheiroGuardado')}</span>
               <strong>{formatar(resultado.numeros.dinheiroGuardado)}</strong>
@@ -202,17 +254,34 @@ export default function AnaliseCompra() {
                     <strong>{formatar(resultado.numeros.totalParcelado)}</strong>
                   </li>
                 )}
+                <li>
+                  <span>Menor custo total</span>
+                  <strong>
+                    {resultado.numeros.opcaoMenorCusto === 'empate'
+                      ? 'Empate no cenário sem juros informados'
+                      : resultado.numeros.opcaoMenorCusto === 'avista' ? 'À vista' : 'Parcelado'}
+                  </strong>
+                </li>
+                <li>
+                  <span>Menor impacto mensal</span>
+                  <strong>{resultado.numeros.opcaoMenorImpactoMensal === 'avista' ? 'À vista' : 'Parcelado'}</strong>
+                </li>
                 {resultado.numeros.custoExtra > 0 && (
                   <li>
                     <span>Diferença para pagamento à vista</span>
                     <strong>{formatar(resultado.numeros.custoExtra)}</strong>
                   </li>
                 )}
+                {parcelas > 1 && resultado.numeros.taxaMensalPercentual === 0 && (
+                  <p className="texto-suave">
+                    Simulação sem juros porque nenhuma taxa foi informada. Confirme o total e as condições reais com a loja.
+                  </p>
+                )}
               </>
             )}
           </ul>
 
-          {resultado.explicacao?.disponivel && (
+          {resultado.explicacao?.explicacao && (
             <p className="produto-analisado-info">{resultado.explicacao.explicacao}</p>
           )}
 

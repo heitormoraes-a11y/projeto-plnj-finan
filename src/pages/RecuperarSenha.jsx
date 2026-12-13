@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import CampoFormulario from '../components/CampoFormulario'
 import { requisicao } from '../services/api'
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
@@ -12,11 +12,12 @@ import '../styles/paginas.css'
  * 2. informa o token e a nova senha → redefinição feita no backend.
  */
 export default function RecuperarSenha() {
-  const navigate = useNavigate()
+  const [parametros] = useSearchParams()
+  const tokenUrl = parametros.get('token') || ''
   const { t } = usarPreferencias()
-  const [etapa, setEtapa] = useState(1) // 1 = pedir e-mail, 2 = token + nova senha
+  const [etapa, setEtapa] = useState(tokenUrl ? 2 : 1)
   const [email, setEmail] = useState('')
-  const [token, setToken] = useState('')
+  const [token, setToken] = useState(tokenUrl)
   const [senha, setSenha] = useState('')
   const [confirmar, setConfirmar] = useState('')
   const [mensagem, setMensagem] = useState('')
@@ -64,8 +65,8 @@ export default function RecuperarSenha() {
         method: 'POST',
         body: JSON.stringify({ token, senha }),
       })
-      alert(dados.mensagem)
-      navigate('/entrar')
+      setMensagem(dados.mensagem)
+      setEtapa(3)
     } catch (erroApi) {
       setErro(erroApi.message)
     } finally {
@@ -107,7 +108,7 @@ export default function RecuperarSenha() {
               <Link to="/entrar">{t('voltarLogin')}</Link>
             </p>
           </form>
-        ) : (
+        ) : etapa === 2 ? (
           <form className="auth-card" onSubmit={redefinir}>
             <div className="auth-cabecalho">
               <h1>{t('recuperarTitulo')}</h1>
@@ -146,6 +147,14 @@ export default function RecuperarSenha() {
               <Link to="/entrar">{t('voltarLogin')}</Link>
             </p>
           </form>
+        ) : (
+          <div className="auth-card">
+            <div className="auth-cabecalho">
+              <h1>Senha redefinida</h1>
+              <p role="status">{mensagem}</p>
+            </div>
+            <Link to="/entrar" className="btn btn-primary btn-full">{t('voltarLogin')}</Link>
+          </div>
         )}
       </section>
     </div>

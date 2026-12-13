@@ -14,6 +14,8 @@ export default function Produtos() {
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState('')
   const [pesquisou, setPesquisou] = useState(false)
+  const [avisoBusca, setAvisoBusca] = useState('')
+  const [origemBusca, setOrigemBusca] = useState('')
 
   async function pesquisar(evento) {
     evento.preventDefault()
@@ -23,10 +25,14 @@ export default function Produtos() {
     }
     setCarregando(true)
     setErro('')
+    setAvisoBusca('')
+    setOrigemBusca('')
     setPesquisou(true)
     try {
       const dados = await requisicao(`/produtos/buscar?q=${encodeURIComponent(busca.trim())}`)
       setProdutos(dados.produtos || [])
+      setAvisoBusca(dados.aviso || '')
+      setOrigemBusca(dados.origem || '')
     } catch (erroBusca) {
       setProdutos([])
       setErro(erroBusca.message)
@@ -48,9 +54,11 @@ export default function Produtos() {
         <button className="btn btn-primary" type="submit" disabled={carregando}>{carregando ? t('pesquisando') : t('pesquisarBtn')}</button>
       </form>
 
-      <p className="produto-analisado-info">
-        {t('fonte')}
-      </p>
+      {(origemBusca || avisoBusca) && (
+        <p className="produto-analisado-info" role="status">
+          {origemBusca}{avisoBusca ? ` — ${avisoBusca}` : ''}
+        </p>
+      )}
 
       {erro && <div className="card estado-vazio"><p>{erro}</p></div>}
       {carregando && <div className="card estado-vazio"><p>{t('buscar')}</p></div>}
@@ -65,10 +73,22 @@ export default function Produtos() {
             </div>
             <div className="cartao-produto-conteudo">
               <h3>{produto.nome}</h3>
-              <span className="cartao-produto-loja">{produto.loja}</span>
+              <span className="cartao-produto-loja">{produto.loja || produto.origem}</span>
               <strong className="cartao-produto-preco">
                 {produto.preco == null ? t('precoIndisponivel') : formatar(produto.preco, produto.moeda)}
               </strong>
+              {produto.precoOriginal != null && produto.moedaOriginal && produto.moedaOriginal !== produto.moeda && (
+                <span className="cartao-produto-loja">
+                  Original: {formatar(produto.precoOriginal, produto.moedaOriginal)}
+                  {produto.cotacao?.data ? ` · cotação de ${produto.cotacao.data}` : ''}
+                </span>
+              )}
+              {produto.disponibilidade && (
+                <span className="cartao-produto-loja">Disponibilidade: {produto.disponibilidade}</span>
+              )}
+              {produto.conversaoIndisponivel && (
+                <span className="cartao-produto-loja" role="status">Câmbio indisponível; análise exige preço em BRL.</span>
+              )}
               <div className="cartao-produto-rodape">
                 <button
                   type="button"
