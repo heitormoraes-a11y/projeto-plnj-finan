@@ -58,7 +58,7 @@ export default function AnaliseCompra() {
     evento.preventDefault()
     setErro('')
     if (!financeiro) {
-      setErro('Cadastre seus dados financeiros antes de analisar. Vá em Configuração.')
+      setErro(t('cadastreFinancasAntes'))
       return
     }
     setEnviando(true)
@@ -84,15 +84,15 @@ export default function AnaliseCompra() {
     ?? (parcelas > 0 ? Number(preco) / parcelas : 0)
 
   return (
-    <div className="pagina-estreita">
-      <div className="page-header">
+    <div className="pagina-estreita analise-pagina">
+      <div className="page-header analise-cabecalho">
         <h1>{t('analiseTitulo')}</h1>
         <p>{t('analiseDesc')}</p>
       </div>
 
       {/* Produto vindo da pesquisa */}
       {produto && (
-        <section className="card produto-analisado">
+        <section className="card vidro-card produto-analisado">
           {produto.imagem && <img src={produto.imagem} alt={produto.nome} />}
           <div>
             <span className="produto-analisado-loja">
@@ -106,19 +106,19 @@ export default function AnaliseCompra() {
             </strong>
             {produto.precoOriginal != null && produto.moedaOriginal && produto.moedaOriginal !== produto.moeda && (
               <p className="texto-suave">
-                Fonte: {formatar(produto.precoOriginal, produto.moedaOriginal)}
+                {t('precoOriginal')}: {formatar(produto.precoOriginal, produto.moedaOriginal)}
                 {produto.cotacao?.fonte ? ` · câmbio ${produto.cotacao.fonte}` : ''}
                 {produto.cotacao?.data ? ` (${produto.cotacao.data})` : ''}
               </p>
             )}
             {produtoSemConversao && (
               <p role="status" className="texto-suave">
-                Não foi possível converter para reais. Informe manualmente um preço em BRL para analisar; o produto não será salvo como se o valor original fosse em reais.
+                {t('conversaoProdutoIndisponivel')}
               </p>
             )}
             {produto.url && (
-              <a className="btn btn-outline btn-pequeno" href={produto.url} target="_blank" rel="noreferrer" style={{ marginTop: 8, display: 'inline-block' }}>
-                Ir para a loja
+              <a className="btn btn-outline btn-pequeno" href={produto.url} target="_blank" rel="noreferrer">
+                {t('irParaLoja')}
               </a>
             )}
           </div>
@@ -126,19 +126,22 @@ export default function AnaliseCompra() {
       )}
 
       {!produto && (
-        <div className="card estado-vazio" style={{ marginBottom: 18 }}>
+        <div className="card estado-vazio vidro-card analise-vazio">
           <p>{t('escolhaProduto')}</p>
           <Link to="/produtos" className="btn btn-outline">{t('irParaProdutos')}</Link>
         </div>
       )}
 
-      <form className="card" onSubmit={analisar}>
-        <div className="card-titulo">
-          <h2>Calcular</h2>
+      <form className="card vidro-card analise-formulario" onSubmit={analisar}>
+        <div className="card-titulo analise-secao-titulo">
+          <div>
+            <span className="analise-etiqueta-secao">{t('simulacao')}</span>
+            <h2>{t('calcular')}</h2>
+          </div>
         </div>
 
         <CampoFormulario
-          label={produtoSemConversao ? 'Informe o preço em reais (BRL)' : produto ? t('precoConsiderado') : t('precoProduto')}
+          label={produtoSemConversao ? t('precoEmReais') : produto ? t('precoConsiderado') : t('precoProduto')}
           tipo="number"
           name="preco"
           value={preco}
@@ -147,25 +150,28 @@ export default function AnaliseCompra() {
           step="any"
         />
 
-        <div className="seletor-parcelas">
-          {[1, 2, 3, 6, 10, 12, 24].map((opcao) => (
-            <button
-              type="button"
-              key={opcao}
-              className={opcao === parcelas ? 'filtro ativo' : 'filtro'}
-              onClick={() => {
-                setParcelas(opcao)
-                setResultado(null)
-              }}
-            >
-              {opcao === 1 ? t('avista') : `${opcao}x`}
-            </button>
-          ))}
+        <div className="analise-campo-grupo">
+          <span className="analise-rotulo-grupo">{t('formaPagamento')}</span>
+          <div className="seletor-parcelas">
+            {[1, 2, 3, 6, 10, 12, 24].map((opcao) => (
+              <button
+                type="button"
+                key={opcao}
+                className={opcao === parcelas ? 'filtro ativo' : 'filtro'}
+                onClick={() => {
+                  setParcelas(opcao)
+                  setResultado(null)
+                }}
+              >
+                {opcao === 1 ? t('avista') : `${opcao}x`}
+              </button>
+            ))}
+          </div>
         </div>
         {parcelas > 1 && (
           <>
             <CampoFormulario
-              label="Juros mensais informados pela loja (%)"
+              label={t('jurosLoja')}
               tipo="number"
               name="taxaMensalPercentual"
               value={taxaMensalPercentual}
@@ -178,28 +184,31 @@ export default function AnaliseCompra() {
               step="0.01"
             />
             <p className="texto-suave">
-              Deixe em branco se a loja não informar uma taxa. Não estimamos juros por conta própria.
+              {t('jurosOpcional')}
             </p>
           </>
         )}
         {parcelas > 1 && !taxaMensalPercentual && (
           <p className="texto-suave">
-            Simulação sem juros porque nenhuma taxa foi informada. Se a loja informar juros ou total diferente, atualize o valor ou a taxa antes de comparar.
+            {t('jurosNaoInformados')}
           </p>
         )}
 
         {erro && <p role="alert">{erro}</p>}
 
-        <button type="submit" className="btn btn-primary" disabled={enviando}>
+        <button type="submit" className="btn btn-primary analise-submit" disabled={enviando}>
           {enviando ? t('analisando') : t('analisarCompra')}
         </button>
       </form>
 
       {/* Resultado com números concretos */}
       {resultado && (
-        <section className="card">
-          <div className="card-titulo">
-            <h2>{t('resultado')}</h2>
+        <section className="card vidro-card analise-resultado" aria-live="polite">
+          <div className="card-titulo analise-secao-titulo">
+            <div>
+              <span className="analise-etiqueta-secao">{t('resultado')}</span>
+              <h2>{t('resultado')}</h2>
+            </div>
           </div>
 
           <div className="resultado-destaque">
@@ -207,22 +216,58 @@ export default function AnaliseCompra() {
             <p>{resultado.analise?.resultado}</p>
           </div>
 
-          <ul className="resultado-lista">
-            <li>
+          <div className="analise-resumo-valores">
+            <div className="analise-valor-card">
               <span>{t('sobraMensal')}</span>
               <strong>{formatar(resultado.numeros.sobraMensalDepoisDaCompra)}</strong>
-            </li>
-            <li>
+            </div>
+            <div className="analise-valor-card">
               <span>{t('saldoAntesDaCompra')}</span>
               <strong>{formatar(resultado.numeros.disponivelDepoisDaMeta)}</strong>
-            </li>
+            </div>
+          </div>
+
+          {parcelas > 1 && (
+            <div className="analise-comparacao">
+              <h3>{t('comparacaoPagamento')}</h3>
+              <div className="analise-comparacao-grade">
+                <article className="analise-opcao-pagamento">
+                  <span className="analise-rotulo-grupo">{t('avista')}</span>
+                  <strong>{formatar(resultado.numeros.precoVista)}</strong>
+                  <span>{t('pagamentoUnico')}</span>
+                  {resultado.numeros.opcaoMenorCusto === 'avista' && (
+                    <small>{t('menorCusto')}</small>
+                  )}
+                  {resultado.numeros.opcaoMenorImpactoMensal === 'avista' && (
+                    <small>{t('menorImpacto')}</small>
+                  )}
+                </article>
+                <article className="analise-opcao-pagamento">
+                  <span className="analise-rotulo-grupo">{t('parceladoEm')} {parcelas}x</span>
+                  <strong>{formatar(resultado.numeros.totalParcelado)}</strong>
+                  <span>{formatar(valorParcela)} {t('porMes')}</span>
+                  {resultado.numeros.opcaoMenorCusto === 'parcelado' && (
+                    <small>{t('menorCusto')}</small>
+                  )}
+                  {resultado.numeros.opcaoMenorImpactoMensal === 'parcelado' && (
+                    <small>{t('menorImpacto')}</small>
+                  )}
+                  {resultado.numeros.opcaoMenorCusto === 'empate' && (
+                    <small>{t('empateCusto')}</small>
+                  )}
+                </article>
+              </div>
+            </div>
+          )}
+
+          <ul className="resultado-lista">
             <li>
-              <span>Reserva após o pagamento considerado</span>
+              <span>{t('reservaAposPagamento')}</span>
               <strong>{formatar(resultado.numeros.reservaDepoisDaCompra)}</strong>
             </li>
             {resultado.numeros.valorRetiradoDaReserva > 0 && (
               <li>
-                <span>Valor retirado da reserva</span>
+                <span>{t('valorRetiradoReserva')}</span>
                 <strong>{formatar(resultado.numeros.valorRetiradoDaReserva)}</strong>
               </li>
             )}
@@ -245,37 +290,23 @@ export default function AnaliseCompra() {
             {parcelas > 1 && (
               <>
                 <li>
-                  <span>{t('parceladoEm')} {parcelas}x</span>
-                  <strong>{formatar(valorParcela)} {t('porMes')}</strong>
-                </li>
-                {resultado.numeros.totalParcelado != null && (
-                  <li>
-                    <span>Total parcelado</span>
-                    <strong>{formatar(resultado.numeros.totalParcelado)}</strong>
-                  </li>
-                )}
-                <li>
-                  <span>Menor custo total</span>
+                  <span>{t('menorCusto')}</span>
                   <strong>
                     {resultado.numeros.opcaoMenorCusto === 'empate'
-                      ? 'Empate no cenário sem juros informados'
-                      : resultado.numeros.opcaoMenorCusto === 'avista' ? 'À vista' : 'Parcelado'}
+                      ? t('empateCusto')
+                      : resultado.numeros.opcaoMenorCusto === 'avista' ? t('avista') : t('parceladoEm')}
                   </strong>
-                </li>
-                <li>
-                  <span>Menor impacto mensal</span>
-                  <strong>{resultado.numeros.opcaoMenorImpactoMensal === 'avista' ? 'À vista' : 'Parcelado'}</strong>
                 </li>
                 {resultado.numeros.custoExtra > 0 && (
                   <li>
-                    <span>Diferença para pagamento à vista</span>
+                    <span>{t('diferencaVista')}</span>
                     <strong>{formatar(resultado.numeros.custoExtra)}</strong>
                   </li>
                 )}
                 {parcelas > 1 && resultado.numeros.taxaMensalPercentual === 0 && (
-                  <p className="texto-suave">
-                    Simulação sem juros porque nenhuma taxa foi informada. Confirme o total e as condições reais com a loja.
-                  </p>
+                  <li className="analise-nota-juros">
+                    {t('confirmarJurosLoja')}
+                  </li>
                 )}
               </>
             )}
@@ -291,8 +322,7 @@ export default function AnaliseCompra() {
               href={produto.url}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-primary btn-full"
-              style={{ marginTop: 16 }}
+              className="btn btn-primary btn-full analise-link-loja"
             >
               {t('verNaLoja')} {produto.loja || '—'} →
             </a>
@@ -301,14 +331,14 @@ export default function AnaliseCompra() {
       )}
 
       {/* Planejamento por período: próximos feriados nacionais (via backend) */}
-      <section className="card">
-        <div className="card-titulo">
+      <section className="card vidro-card analise-feriados">
+        <div className="card-titulo analise-secao-titulo">
           <h2>{t('proximosFeriados')}</h2>
         </div>
         {erroFeriados ? (
-          <p className="texto-suave">{t('semFeriados')} {erroFeriados}</p>
+          <p className="texto-suave">{t('semFeriados')}</p>
         ) : feriados.length === 0 ? (
-          <p className="texto-suave">Carregando...</p>
+          <p className="texto-suave">{t('carregando')}</p>
         ) : (
           <ul className="resultado-lista">
             {feriados.map((feriado) => (

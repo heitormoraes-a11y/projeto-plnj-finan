@@ -3,25 +3,6 @@ import { pegarToken } from '../utils/autenticacao'
 import { usarPreferencias } from '../contexto/PreferenciasContexto'
 import '../styles/paginas.css'
 
-// Destaques apresentados na página inicial
-const recursos = [
-  {
-    icone: '◔',
-    titulo: 'Controle completo',
-    texto: 'Acompanhe renda, gastos, reserva e metas em um único painel.',
-  },
-  {
-    icone: '⌕',
-    titulo: 'Pesquisa de produtos',
-    texto: 'Pesquise produtos e confira a origem dos dados e o impacto no seu orçamento.',
-  },
-  {
-    icone: '✦',
-    titulo: 'Análise de compra',
-    texto: 'Compare o preço do produto com os seus números antes de decidir.',
-  },
-]
-
 /**
  * Página inicial (apresentação da plataforma).
  * Se a pessoa já estiver logada, o botão principal leva ao painel.
@@ -29,12 +10,20 @@ const recursos = [
 export default function Home() {
   const logado = Boolean(pegarToken())
   const { t } = usarPreferencias()
+  const recursos = [
+    { icone: '◔', titulo: t('homeRecursoControleTitulo'), texto: t('homeRecursoControleTexto') },
+    { icone: '⌕', titulo: t('homeRecursoPesquisaTitulo'), texto: t('homeRecursoPesquisaTexto') },
+    { icone: '✦', titulo: t('homeRecursoAnaliseTitulo'), texto: t('homeRecursoAnaliseTexto') },
+  ]
 
   return (
     <div className="home">
-      {/* Cabeçalho com navegação pública */}
       <header className="home-topo">
         <div className="container home-topo-conteudo">
+          <Link to="/" className="home-marca">
+            <span className="home-marca-simbolo" aria-hidden="true">P</span>
+            <span>PlanPay</span>
+          </Link>
           <div className="home-topo-acoes">
             {logado ? (
               <Link to="/dashboard" className="btn btn-primary">{t('irPainel')}</Link>
@@ -48,61 +37,59 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Apresentação principal */}
       <section className="container home-hero">
-        <div className="home-hero-texto">
-          <span className="selo">{t('homeSelo')}</span>
-          <h1>
-            {t('homeTitulo1')} <span>{t('homeTitulo2')}</span>
-          </h1>
-          <p>
-            {t('homeTexto')}
-          </p>
+        <div className="home-hero-copy">
+          <div className="home-hero-texto">
+            <span className="selo">{t('homeSelo')}</span>
+            <h1>
+              {t('homeTitulo1')} <span>{t('homeTitulo2')}</span>
+            </h1>
+            <p>{t('homeTexto')}</p>
 
-          <div className="home-hero-botoes">
-            <Link to={logado ? '/dashboard' : '/cadastro'} className="btn btn-primary">
-              {logado ? t('irPainel') : t('comecar')}
-            </Link>
-            {!logado && (
-              <Link to="/entrar" className="btn btn-outline">
-                {t('tenhoConta')}
+            <div className="home-hero-botoes">
+              <Link to={logado ? '/dashboard' : '/cadastro'} className="btn btn-primary">
+                {logado ? t('irPainel') : t('comecar')}
               </Link>
-            )}
+              {!logado && (
+                <Link to="/entrar" className="btn btn-outline">
+                  {t('tenhoConta')}
+                </Link>
+              )}
+            </div>
           </div>
-
-          {/* Cartão de prévia do painel (apenas visual) */}
-          <div className="hero-preview">
-            <div className="hero-preview-topo">
-              <span className="hero-preview-ponto" />
-              Painel Planpay
+        </div>
+        <div className="hero-preview">
+          <div className="hero-preview-cabecalho">
+            <div>
+              <span className="hero-preview-topo">{t('homePreviewEtiqueta')}</span>
+              <h2>{t('homePreviewTitulo')}</h2>
             </div>
-            <div className="hero-preview-valores">
-              <div className="hero-preview-item">
-                <span className="hero-preview-rotulo">Saldo livre</span>
-                <strong className="hero-preview-valor indisponivel">—</strong>
-              </div>
-              <div className="hero-preview-item">
-                <span className="hero-preview-rotulo">Metas</span>
-                <strong className="hero-preview-valor indisponivel">—</strong>
-              </div>
-            </div>
-            <div className="hero-preview-barra">
-              <div className="hero-preview-preenchido" />
-            </div>
-            <p className="hero-preview-nota">
-              Os valores aparecem aqui depois que você configura o painel.
-            </p>
+            <span className="hero-preview-icone" aria-hidden="true">↗</span>
+          </div>
+          <div className="hero-preview-linhas" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="hero-preview-rodape">
+            <span>{t('homePreviewLinha1')}</span>
+            <span>{t('homePreviewLinha2')}</span>
           </div>
         </div>
       </section>
 
-      {/* Recursos */}
       <section className="container home-recursos">
+        <div className="home-recursos-cabecalho">
+          <span className="home-recursos-sobretitulo">{t('homeRecursosEtiqueta')}</span>
+          <h2>{t('homeRecursosTitulo')}</h2>
+        </div>
         {recursos.map((recurso) => (
-          <article key={recurso.titulo} className="card home-recurso">
+          <article key={recurso.titulo} className="home-recurso">
             <span className="home-recurso-icone">{recurso.icone}</span>
-            <h3>{recurso.titulo}</h3>
-            <p>{recurso.texto}</p>
+            <div>
+              <h3>{recurso.titulo}</h3>
+              <p>{recurso.texto}</p>
+            </div>
           </article>
         ))}
       </section>

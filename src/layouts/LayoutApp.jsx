@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import BarraSuperior from '../components/BarraSuperior'
 
@@ -7,8 +7,11 @@ import BarraSuperior from '../components/BarraSuperior'
  * O <Outlet /> é onde a página da rota atual é renderizada.
  */
 export default function LayoutApp() {
+  const { pathname } = useLocation()
+  const temaAnalise = pathname.startsWith('/analise')
+
   return (
-    <div className="layout-app">
+    <div className={`layout-app${temaAnalise ? ' tema-analise' : ''}`}>
       <a href="#conteudo-principal" className="pular-conteudo">Pular para o conteúdo</a>
       <Sidebar />
 
