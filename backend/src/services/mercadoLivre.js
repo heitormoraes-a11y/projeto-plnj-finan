@@ -3,6 +3,8 @@ import { buscarCotacao } from './cambio.js'
 const URL_MERCADO_LIVRE = 'https://api.mercadolibre.com/sites/MLB/search'
 const URL_DUMMYJSON = 'https://dummyjson.com/products/search'
 const TEMPO_LIMITE_MS = 8000
+const cacheBuscas = new Map()
+const DURACAO_CACHE_MS = 5 * 60 * 1000
 
 const TRADUCAO = {
   celular: 'smartphone',
@@ -140,6 +142,13 @@ async function converterParaReais(produto, cotacoes) {
 }
 
 export async function buscarProdutos(termo) {
+  const chave = termo.trim().toLocaleLowerCase('pt-BR')
+  if (process.env.NODE_ENV !== 'test') {
+    const cache = cacheBuscas.get(chave)
+    if (cache && cache.expiraEm > Date.now()) return cache.produtos
+    cacheBuscas.delete(chave)
+  }
+
   let produtos
   try {
     produtos = await buscarMercadoLivre(termo)
@@ -153,5 +162,9 @@ export async function buscarProdutos(termo) {
   }
 
   const cotacoes = new Map()
-  return Promise.all(produtos.map((produto) => converterParaReais(produto, cotacoes)))
+  const resultado = await Promise.all(produtos.map((produto) => converterParaReais(produto, cotacoes)))
+  if (process.env.NODE_ENV !== 'test') {
+    cacheBuscas.set(chave, { produtos: resultado, expiraEm: Date.now() + DURACAO_CACHE_MS })
+  }
+  return resultado
 }

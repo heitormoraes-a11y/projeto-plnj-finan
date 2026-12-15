@@ -67,32 +67,6 @@ export function PreferenciasProvider({ children }) {
     return () => { cancelado = true }
   }, [localizacao.pathname])
 
-  // Busca cotações de todas as moedas suportadas (em BRL) uma vez ao montar
-  useEffect(() => {
-    let cancelado = false
-    async function carregarCotacoes() {
-      const resultado = { BRL: 1 }
-      await Promise.all(
-        MOEDAS.filter((m) => m.codigo !== 'BRL').map(async (m) => {
-          try {
-            const dados = await requisicao(`/indicadores/cambio/${m.codigo}`)
-            const valor = Number(dados.valor)
-            if (Number.isFinite(valor) && valor > 0) resultado[m.codigo] = valor
-          } catch {
-            // Mantém ausente; os valores serão exibidos na moeda de origem.
-          }
-        }),
-      )
-      if (!cancelado) setCotacoes(resultado)
-    }
-    carregarCotacoes()
-    const intervalo = setInterval(carregarCotacoes, 60 * 60 * 1000)
-    return () => {
-      cancelado = true
-      clearInterval(intervalo)
-    }
-  }, [])
-
   // Busca a taxa de câmbio no backend quando a moeda muda (ou a cada hora)
   useEffect(() => {
     if (preferencias.moeda === 'BRL') {
@@ -109,15 +83,21 @@ export function PreferenciasProvider({ children }) {
         const valorBRL = Number(dados.valor)
         if (Number.isFinite(valorBRL) && valorBRL > 0) {
           setTaxa(1 / valorBRL)
+          setCotacoes((atuais) => ({ ...atuais, [preferencias.moeda]: valorBRL }))
           setErroCambio('')
         } else {
           setTaxa(null)
-          setErroCambio('Cotação indisponível; exibindo valores em paridade 1:1.')
+          setErroCambio('Cotação indisponível; a conversão não foi estimada.')
         }
       })
       .catch((erroApi) => {
         if (cancelado) return
-        setTaxa(1)
+        setTaxa(null)
+        setCotacoes((atuais) => {
+          const atualizadas = { ...atuais }
+          delete atualizadas[preferencias.moeda]
+          return atualizadas
+        })
         setErroCambio(erroApi.message)
       })
     return () => {

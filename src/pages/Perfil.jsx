@@ -66,10 +66,10 @@ export default function Perfil() {
       await requisicao('/usuarios/logout', { method: 'POST' })
     } catch (erroLogout) {
       setErro(erroLogout.message)
-      return
+    } finally {
+      limparSessao()
+      navigate('/')
     }
-    limparSessao()
-    navigate('/')
   }
 
   // LGPD: exclusão permanente da conta e de todos os dados vinculados.

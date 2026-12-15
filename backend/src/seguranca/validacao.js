@@ -23,7 +23,6 @@ const textoLivre = (min, max) =>
     .trim()
     .min(min)
     .max(max)
-    .transform((valor) => escaparHtml(valor))
 
 // ---------- Schemas por rota ----------
 

@@ -244,6 +244,7 @@ router.delete('/conta', verificarToken, async (req, res) => {
       [req.usuario.id],
     )
     if (!resultado.rows[0]) return res.status(404).json({ erro: 'Conta não encontrada.' })
+    limparCookieRefresh(res)
     log.info({ usuarioId: req.usuario.id }, 'conta_excluida_lgpd')
     return res.json({ mensagem: 'Sua conta e todos os dados vinculados foram excluídos permanentemente.' })
   } catch (erro) {

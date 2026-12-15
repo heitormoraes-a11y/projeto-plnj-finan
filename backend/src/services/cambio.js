@@ -1,11 +1,24 @@
-// Servi�o de c�mbio no backend.
+// Serviço de câmbio no backend.
 // Fonte principal: BrasilAPI (https://brasilapi.com.br/api/cambio/v1/{moeda})
 // Fallback: AwesomeAPI (https://economia.awesomeapi.com.br)
 // Nenhuma das duas exige chave de API.
 
 const TEMPO_LIMITE_MS = 8000;
+const cacheCotacoes = new Map();
+const DURACAO_CACHE_MS = 30 * 60 * 1000;
 
-// Faz fetch com limite de tempo; erro claro se a rede n�o responder.
+function lerCache(moeda) {
+  const item = cacheCotacoes.get(moeda);
+  if (item && item.expiraEm > Date.now()) return item.dados;
+  cacheCotacoes.delete(moeda);
+  return null;
+}
+
+function salvarCache(moeda, dados) {
+  cacheCotacoes.set(moeda, { dados, expiraEm: Date.now() + DURACAO_CACHE_MS });
+}
+
+// Faz fetch com limite de tempo; erro claro se a rede não responder.
 async function buscarComLimite(url) {
   const controlador = new AbortController();
   const cronometro = setTimeout(() => controlador.abort(), TEMPO_LIMITE_MS);
@@ -21,12 +34,12 @@ async function buscarComLimite(url) {
 }
 
 // Fonte principal: BrasilAPI.
-// Endpoint: /cambio/v1/cotacao/{moeda}/{data} (a data � obrigat�ria).
-// Fins de semana/dias sem boletim retornam o �ltimo boletim PTAX dispon�vel.
-// Devolve o valor de COMPRA do boletim de FECHAMENTO PTAX (ou o �ltimo do dia).
+// Endpoint: /cambio/v1/cotacao/{moeda}/{data} (a data é obrigatória).
+// Fins de semana/dias sem boletim retornam o último boletim PTAX disponível.
+// Devolve o valor de COMPRA do boletim de FECHAMENTO PTAX (ou o último do dia).
 async function buscarBrasilAPI(moeda) {
   const moedaAlvo = moeda.toUpperCase();
-  // A BrasilAPI pode ainda n�o ter o boletim do dia: tenta hoje e at� 3 dias anteriores
+  // A BrasilAPI pode ainda não ter o boletim do dia: tenta hoje e até 3 dias anteriores
   const hoje = new Date();
   let ultimoErro = null;
   for (let diasAtras = 0; diasAtras <= 3; diasAtras += 1) {
@@ -39,12 +52,12 @@ async function buscarBrasilAPI(moeda) {
       );
       const boletins = Array.isArray(dados?.cotacoes) ? dados.cotacoes : [];
       if (boletins.length === 0) throw new Error("sem boletins nesta data");
-      // Prefere o boletim de fechamento PTAX; sen�o usa o �ltimo do dia
+      // Prefere o boletim de fechamento PTAX; senão usa o último do dia
       const boletim =
         boletins.find((b) => b.tipo_boletim === "FECHAMENTO PTAX") ||
         boletins[boletins.length - 1];
       const valor = Number(boletim.cotacao_compra);
-      if (!Number.isFinite(valor) || valor <= 0) throw new Error("cota��o inv�lida");
+      if (!Number.isFinite(valor) || valor <= 0) throw new Error("cotação inválida");
       return {
         valor, // quanto 1 unidade da moeda vale em BRL (compra)
         data: boletim.data_hora_cotacao || dados?.data || null,
@@ -54,7 +67,7 @@ async function buscarBrasilAPI(moeda) {
       ultimoErro = erro.message;
     }
   }
-  throw new Error(`BrasilAPI n�o retornou cota��o de ${moedaAlvo}: ${ultimoErro}`);
+  throw new Error(`BrasilAPI não retornou cotação de ${moedaAlvo}: ${ultimoErro}`);
 }
 
 // Fallback: AwesomeAPI (formato USD-BRL, EUR-BRL etc.)
@@ -66,7 +79,7 @@ async function buscarAwesomeAPI(moeda) {
   const item = dados?.[`${moedaAlvo}BRL`];
   const valor = Number(item?.bid);
   if (!Number.isFinite(valor) || valor <= 0) {
-    throw new Error(`A AwesomeAPI n�o retornou cota��o para ${moedaAlvo}.`);
+    throw new Error(`A AwesomeAPI não retornou cotação para ${moedaAlvo}.`);
   }
   return {
     valor, // quanto 1 unidade da moeda vale em BRL
@@ -82,28 +95,35 @@ export async function buscarCotacao(moeda) {
     .trim()
     .toUpperCase();
   if (!/^[A-Z]{3}$/.test(moedaLimpa)) {
-    throw new Error("Informe uma moeda v�lida com 3 letras (ex.: USD, EUR).");
+    throw new Error("Informe uma moeda válida com 3 letras (ex.: USD, EUR).");
   }
   if (moedaLimpa === "BRL") {
-    return { moeda: "BRL", valor: 1, data: null, fonte: "paridade pr�pria" };
+    return { moeda: "BRL", valor: 1, data: null, fonte: "paridade própria" };
   }
+
+  const cache = lerCache(moedaLimpa);
+  if (cache) return cache;
 
   let erroBrasilAPI = null;
   let erroAwesomeAPI = null;
 
   try {
-    return await buscarBrasilAPI(moedaLimpa);
+    const dados = await buscarBrasilAPI(moedaLimpa);
+    salvarCache(moedaLimpa, dados);
+    return dados;
   } catch (erro) {
     erroBrasilAPI = erro.message;
   }
 
   try {
-    return await buscarAwesomeAPI(moedaLimpa);
+    const dados = await buscarAwesomeAPI(moedaLimpa);
+    salvarCache(moedaLimpa, dados);
+    return dados;
   } catch (erro) {
     erroAwesomeAPI = erro.message;
   }
 
   throw new Error(
-    `N�o foi poss�vel obter a cota��o de ${moedaLimpa}: BrasilAPI (${erroBrasilAPI}) e AwesomeAPI (${erroAwesomeAPI}). Verifique sua conex�o e tente novamente.`,
+    `Não foi possível obter a cotação de ${moedaLimpa}: BrasilAPI (${erroBrasilAPI}) e AwesomeAPI (${erroAwesomeAPI}). Verifique sua conexão e tente novamente.`,
   );
 }

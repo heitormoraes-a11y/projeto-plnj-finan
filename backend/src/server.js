@@ -33,6 +33,14 @@ const app = express()
 const PORTA = Number(process.env.PORT || 3000)
 const EM_PRODUCAO = process.env.NODE_ENV === 'production'
 
+app.disable('x-powered-by')
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('Referrer-Policy', 'no-referrer')
+  res.setHeader('X-Frame-Options', 'DENY')
+  next()
+})
+
 if (!process.env.JWT_SECRET || (EM_PRODUCAO && process.env.JWT_SECRET.length < 32)) {
   throw new Error('Configure JWT_SECRET (mínimo 32 caracteres em produção) no ambiente do backend.')
 }

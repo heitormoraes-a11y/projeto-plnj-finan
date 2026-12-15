@@ -8,6 +8,7 @@ import { buscarCotacao } from "./cambio.js";
 export { buscarCotacao };
 
 const TEMPO_LIMITE_MS = 8000;
+const cacheTaxas = { dados: null, expiraEm: 0 };
 
 async function buscarComLimite(url) {
   const controlador = new AbortController();
@@ -25,6 +26,7 @@ async function buscarComLimite(url) {
 // Taxas oficiais atuais (Selic, CDI etc.)
 // A BrasilAPI devolve um array: [{ "nome": "Selic", "valor": 13.75 }, ...]
 export async function buscarTaxas() {
+  if (cacheTaxas.dados && cacheTaxas.expiraEm > Date.now()) return cacheTaxas.dados;
   const dados = await buscarComLimite("https://brasilapi.com.br/api/taxas/v1");
   if (!Array.isArray(dados)) {
     throw new Error("A BrasilAPI não retornou a lista de taxas.");
@@ -37,13 +39,16 @@ export async function buscarTaxas() {
   if (!Number.isFinite(selic)) {
     throw new Error("A BrasilAPI não retornou a taxa Selic.");
   }
-  return {
+  const resultado = {
     selic,
     cdi: valorPorNome("cdi"),
     ipca: valorPorNome("ipca"),
     poupanca: valorPorNome("poupanca") ?? valorPorNome("poupança"),
     fonte: "BrasilAPI",
   };
+  cacheTaxas.dados = resultado;
+  cacheTaxas.expiraEm = Date.now() + 30 * 60 * 1000;
+  return resultado;
 }
 
 // Feriados nacionais de um ano (padrão: ano atual)

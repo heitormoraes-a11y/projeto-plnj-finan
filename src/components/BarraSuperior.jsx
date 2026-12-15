@@ -22,11 +22,11 @@ export default function BarraSuperior() {
     setErro('')
     try {
       await requisicao('/usuarios/logout', { method: 'POST' })
-      limparSessao()
-      navigate('/')
     } catch (erroApi) {
       setErro(erroApi.message)
     } finally {
+      limparSessao()
+      navigate('/')
       setSaindo(false)
     }
   }
