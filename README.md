@@ -48,8 +48,14 @@ Não use tokens de demonstração nem segredos de desenvolvimento em produção.
 
 ```sh
 npm run build
-cd backend
-npm test
+npm --prefix backend run check
+npm --prefix backend test
 ```
 
 As migrations versionadas em `backend/migrations/` são a fonte canônica do schema.
+
+## CI e manutenção
+
+- O workflow `.github/workflows/ci.yml` valida build, sintaxe e testes em pushes e pull requests.
+- `.github/dependabot.yml` verifica atualizações semanais de npm e GitHub Actions.
+- Não faça merge automático sem revisar o diff e os resultados da CI.

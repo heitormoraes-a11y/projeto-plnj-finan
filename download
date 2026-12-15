@@ -1,9 +1,0 @@
-# Executar o PlanPay
-
-1. Instale Node.js 20.19+ (ou 22.12+) e Docker Desktop/Docker Compose.
-2. Copie `backend/.env.example` para `backend/.env`. Configure `DB_PASSWORD` e gere um `JWT_SECRET` aleatório com pelo menos 32 caracteres. Não envie `.env` ao GitHub.
-3. Na pasta `backend`, execute `docker compose up -d db`; depois `npm install`, `npm run migrate` e `npm run dev`.
-4. Na raiz, execute `npm install` e `npm run dev`. Acesse o endereço informado pelo Vite.
-5. Em produção, configure também `FRONTEND_URL` e SMTP para recuperação de senha. `OPENAI_API_KEY` e `MERCADOLIVRE_ACCESS_TOKEN` são opcionais.
-
-O projeto usa PostgreSQL como armazenamento único. Se o banco ficar indisponível, operações de dados falham explicitamente; não existe fallback JSON silencioso. O catálogo DummyJSON é demonstrativo e não contém anúncios reais. A taxa de câmbio não é substituída por paridade 1:1.
