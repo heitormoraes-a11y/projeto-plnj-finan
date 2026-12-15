@@ -15,15 +15,23 @@ const router = Router()
 
 router.get('/buscar', validar(schemaTermoBusca, 'query'), async (req, res) => {
   try {
-    const produtos = await buscarProdutos(req.query.q)
-    const demonstracao = produtos.length > 0 && produtos.every((produto) => produto.demonstracao)
+    const resultado = await buscarProdutos(req.query.q)
+    const nomesFontes = resultado.fontes
+      .filter((fonte) => fonte.quantidade > 0)
+      .map((fonte) => fonte.nome)
     return res.json({
-      origem: demonstracao ? 'Catálogo de demonstração' : 'Mercado Livre e catálogo de demonstração',
-      demonstracao,
-      aviso: demonstracao
-        ? 'Resultados demonstrativos; não são anúncios reais e não possuem link de compra.'
-        : null,
-      produtos,
+      origem: nomesFontes.join(', '),
+      demonstracao: resultado.demonstracao,
+      aviso: resultado.demonstracao
+        ? 'Nenhuma fonte de anúncios reais retornou resultados. Estes itens são apenas demonstrativos e não têm link de compra.'
+        : resultado.produtos.length === 0
+          ? 'Nenhuma fonte encontrou produtos para esta busca. Tente outro termo.'
+          : resultado.fontes.some((fonte) => fonte.estado === 'indisponivel')
+          ? 'Uma ou mais fontes estão indisponíveis. Preços e disponibilidade podem mudar na loja.'
+          : 'Preços recebidos das fontes no horário da consulta; confirme o valor final e a disponibilidade na loja.',
+      fontes: resultado.fontes,
+      consultadoEm: resultado.consultadoEm,
+      produtos: resultado.produtos,
     })
   } catch (erro) {
     logErro('produtos-buscar', erro)

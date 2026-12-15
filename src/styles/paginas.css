@@ -1897,6 +1897,35 @@
   line-height: 1.55;
 }
 
+.produtos-origem p + p {
+  margin-top: 4px;
+}
+
+.produtos-fontes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.76rem;
+}
+
+.produtos-paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 22px 0 8px;
+  color: #b7b7bd;
+  font-size: 0.82rem;
+}
+
+.produtos-paginacao .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .produtos-grade {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 16px;

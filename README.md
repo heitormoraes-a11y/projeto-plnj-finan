@@ -37,7 +37,8 @@ Aplicação de organização financeira e análise de compras. O projeto usa Rea
 
 ## Configurações externas opcionais
 
-- `MERCADOLIVRE_ACCESS_TOKEN`: token da API documentada do Mercado Livre. Sem acesso à API, a busca pode usar DummyJSON como catálogo **demonstrativo**, sem links de compra e sem alegar disponibilidade real.
+- `MERCADOLIVRE_ACCESS_TOKEN`: token da API documentada do Mercado Livre. A busca tenta consultar Mercado Livre e, quando configurado, eBay Browse API; os anúncios, preços e links vêm da fonte correspondente e devem ser confirmados na loja antes da compra.
+- `EBAY_CLIENT_ID` e `EBAY_CLIENT_SECRET`: credenciais opcionais do eBay Developer Program para habilitar a segunda fonte. `EBAY_MARKETPLACE_ID` escolhe o marketplace (padrão `EBAY_US`). Sem anúncios reais disponíveis, DummyJSON pode aparecer como catálogo **demonstrativo**, sem links de compra nem disponibilidade real.
 - `OPENAI_API_KEY` e `OPENAI_MODEL`: explicações complementares. Os cálculos são feitos pelo backend e continuam disponíveis se a IA falhar.
 - SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, credenciais opcionais) e `FRONTEND_URL`: envio real dos links de recuperação de senha em produção. Em desenvolvimento, o token é retornado para testes locais.
 - Câmbio: BrasilAPI e AwesomeAPI são consultadas pelo backend. Se ambas estiverem indisponíveis, a aplicação conserva e exibe a moeda original, sem conversão 1:1 fictícia.

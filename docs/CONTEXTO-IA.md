@@ -22,7 +22,7 @@ A aplicação ativa é a raiz do repositório: `src/` (React/Vite) e `backend/sr
 
 ## Integrações externas
 
-- Busca: API documentada do Mercado Livre quando acessível/configurada; DummyJSON é fallback exclusivamente demonstrativo, sem link de compra ou disponibilidade real.
+- Busca: API documentada do Mercado Livre e, com credenciais opcionais (`EBAY_CLIENT_ID` e `EBAY_CLIENT_SECRET`), eBay Browse API. Os resultados exibem preço e link do anúncio de origem e não são armazenados em cache; preço e disponibilidade devem ser confirmados na loja. DummyJSON é fallback exclusivamente demonstrativo, sem link de compra ou disponibilidade real.
 - Câmbio: BrasilAPI e AwesomeAPI. Na indisponibilidade, valores permanecem na moeda original e não são convertidos por paridade inventada.
 - OpenAI é opcional e só explica valores calculados pelo backend. A análise numérica não depende da IA.
 - Recuperação de senha em produção exige SMTP.

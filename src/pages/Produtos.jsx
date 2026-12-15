@@ -7,8 +7,9 @@ import '../styles/paginas.css'
 
 export default function Produtos() {
   const navigate = useNavigate()
-  const { t } = usarPreferencias()
+  const { t, preferencias } = usarPreferencias()
   const formatar = usarMoeda()
+  const porPagina = 20
   const [busca, setBusca] = useState('')
   const [produtos, setProdutos] = useState([])
   const [carregando, setCarregando] = useState(false)
@@ -16,6 +17,9 @@ export default function Produtos() {
   const [pesquisou, setPesquisou] = useState(false)
   const [avisoBusca, setAvisoBusca] = useState('')
   const [origemBusca, setOrigemBusca] = useState('')
+  const [fontesBusca, setFontesBusca] = useState([])
+  const [consultadoEm, setConsultadoEm] = useState('')
+  const [pagina, setPagina] = useState(1)
 
   async function pesquisar(evento) {
     evento.preventDefault()
@@ -27,12 +31,17 @@ export default function Produtos() {
     setErro('')
     setAvisoBusca('')
     setOrigemBusca('')
+    setFontesBusca([])
+    setConsultadoEm('')
+    setPagina(1)
     setPesquisou(true)
     try {
       const dados = await requisicao(`/produtos/buscar?q=${encodeURIComponent(busca.trim())}`)
       setProdutos(dados.produtos || [])
       setAvisoBusca(dados.aviso || '')
       setOrigemBusca(dados.origem || '')
+      setFontesBusca(dados.fontes || [])
+      setConsultadoEm(dados.consultadoEm || '')
     } catch (erroBusca) {
       setProdutos([])
       setErro(erroBusca.message)
@@ -40,6 +49,9 @@ export default function Produtos() {
       setCarregando(false)
     }
   }
+
+  const paginas = Math.max(1, Math.ceil(produtos.length / porPagina))
+  const produtosPagina = produtos.slice((pagina - 1) * porPagina, pagina * porPagina)
 
   return (
     <div className="produtos-pagina">
@@ -66,9 +78,31 @@ export default function Produtos() {
       </section>
 
       {(origemBusca || avisoBusca) && (
-        <p className="produto-analisado-info produtos-origem" role="status">
-          {origemBusca}{avisoBusca ? ` — ${avisoBusca}` : ''}
-        </p>
+        <div className="produto-analisado-info produtos-origem" role="status">
+          {origemBusca && <p><strong>{t('fontesConsulta')}:</strong> {origemBusca}</p>}
+          {consultadoEm && (
+            <p>
+              {t('consultadoEm')}: {new Date(consultadoEm).toLocaleString(preferencias.idioma)}.
+              {' '}{avisoBusca}
+            </p>
+          )}
+          {fontesBusca.length > 0 && (
+            <ul className="produtos-fontes">
+              {fontesBusca.map((fonte) => {
+                const estado = fonte.estado === 'ok'
+                  ? `${fonte.quantidade} ${t('fonteDisponivel')}`
+                  : fonte.estado === 'sem_resultados'
+                    ? t('fonteSemResultados')
+                    : fonte.estado === 'demonstracao'
+                      ? t('fonteDemonstrativa')
+                      : fonte.estado === 'nao_configurada'
+                        ? t('fonteNaoConfigurada')
+                        : t('fonteIndisponivel')
+                return <li key={fonte.nome}>{fonte.nome}: {estado}</li>
+              })}
+            </ul>
+          )}
+        </div>
       )}
 
       {erro && <div className="card vidro-superficie produtos-estado" role="alert"><p>{erro}</p></div>}
@@ -78,10 +112,16 @@ export default function Produtos() {
       )}
 
       <div className="grade-produtos produtos-grade" aria-live="polite">
-        {produtos.map((produto) => (
+        {produtosPagina.map((produto) => (
           <article className="cartao-produto produto-vidro" key={produto.idExterno}>
             <div className="cartao-produto-imagem">
-              {produto.imagem ? <img src={produto.imagem} alt={produto.nome} /> : <span>{t('imagemIndisponivel')}</span>}
+              {produto.imagem && produto.url ? (
+                <a href={produto.url} target="_blank" rel="noreferrer" aria-label={`${t('irAoProduto')}: ${produto.nome}`}>
+                  <img src={produto.imagem} alt={produto.nome} loading="lazy" referrerPolicy="no-referrer" />
+                </a>
+              ) : produto.imagem ? (
+                <img src={produto.imagem} alt={produto.nome} loading="lazy" referrerPolicy="no-referrer" />
+              ) : <span>{t('imagemIndisponivel')}</span>}
               <span className="cartao-produto-categoria">{produto.categoria || t('produto')}</span>
             </div>
             <div className="cartao-produto-conteudo">
@@ -118,6 +158,17 @@ export default function Produtos() {
           </article>
         ))}
       </div>
+      {paginas > 1 && (
+        <nav className="produtos-paginacao" aria-label={t('pesquisarTitulo')}>
+          <button type="button" className="btn btn-outline btn-pequeno" onClick={() => setPagina((atual) => atual - 1)} disabled={pagina === 1}>
+            {t('anterior')}
+          </button>
+          <span>{t('pagina')} {pagina} / {paginas}</span>
+          <button type="button" className="btn btn-outline btn-pequeno" onClick={() => setPagina((atual) => atual + 1)} disabled={pagina === paginas}>
+            {t('proxima')}
+          </button>
+        </nav>
+      )}
     </div>
   )
 }
