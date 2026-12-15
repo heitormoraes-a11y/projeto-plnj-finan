@@ -1,0 +1,80 @@
+name: Daily PlanPay maintenance
+
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  create-maintenance-task:
+    name: Create and assign maintenance task
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Open daily maintenance issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          title="[PlanPay] Rotina diária de manutenção e melhorias"
+          search="is:open in:title \"$title\""
+          existing="$(gh issue list --search "$search" --limit 1 --json number --jq '.[0].number // empty')"
+
+          if [[ -n "$existing" ]]; then
+            number="$existing"
+            gh issue comment "$number" --body "Rotina diária reexecutada em $(date -u +%Y-%m-%dT%H:%M:%SZ)."
+          else
+            cat > /tmp/planpay-daily-task.md <<'EOF'
+          Trabalhe neste repositório como desenvolvedor Full Stack responsável pelo PlanPay.
+
+          **Objetivo diário**
+          Faça uma revisão pequena, segura e verificável do projeto. Use o código existente e não altere o backend, cálculos financeiros ou regras de negócio sem necessidade.
+
+          **Prioridades, nesta ordem**
+          1. Procure erros reais encontrados em build, testes, lint ou navegação.
+          2. Corrija uma falha clara e pequena por execução.
+          3. Preserve a identidade visual Black Liquid Glass.
+          4. Melhore responsividade, acessibilidade e textos apenas quando houver evidência concreta.
+          5. Não recrie a aplicação, não substitua APIs reais por dados fictícios e não adicione dependências desnecessárias.
+
+          **Fluxo obrigatório**
+          1. Analise o estado da branch e o histórico recente.
+          2. Crie uma branch dedicada para a correção.
+          3. Implemente somente mudanças relacionadas à tarefa.
+          4. Execute o build do frontend e os testes disponíveis no backend.
+          5. Use `git diff --check`.
+          6. Abra ou atualize um pull request com resumo, testes e riscos.
+          7. Não faça merge automático. Não remova ou substitua funcionalidades existentes.
+
+          **Se não houver uma correção segura identificada**
+          Comente no issue explicando o que foi verificado e não faça alterações.
+
+          **Configuração externa**
+          Não altere chaves, credenciais, arquivos `.env` nem publique informações sensíveis.
+          EOF
+
+            number="$(
+              gh api \
+                --method POST \
+                "repos/$GH_REPO/issues" \
+                -f "title=$title" \
+                -f "body=$(cat /tmp/planpay-daily-task.md)" \
+                --jq '.number'
+            )"
+          fi
+
+          if ! gh api \
+            --method POST \
+            "repos/$GH_REPO/issues/$number/assignees" \
+            -f "assignees[]=copilot-swe-agent[bot]" >/tmp/copilot-assignee.json 2>/tmp/copilot-assignee.err
+          then
+            gh issue comment "$number" --body "O agente Copilot não foi atribuído automaticamente. Confira se a configuração do coding agent está habilitada para este repositório e atribua manualmente."
+          fi
